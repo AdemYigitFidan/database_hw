@@ -1,0 +1,518 @@
+ANALYZE
+ANALYZE
+                                                                                    QUERY PLAN                                                                                     
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1419.55..1419.66 rows=41 width=44) (actual time=2.198..2.201 rows=12 loops=1)
+   Sort Key: l.slot, c.name
+   Sort Method: quicksort  Memory: 25kB
+   ->  GroupAggregate  (cost=237.91..1418.46 rows=41 width=44) (actual time=2.176..2.184 rows=12 loops=1)
+         Group Key: c.name, l.lesson_id, sub.name, u.full_name
+         ->  Incremental Sort  (cost=237.91..1417.53 rows=41 width=40) (actual time=2.172..2.175 rows=21 loops=1)
+               Sort Key: c.name, l.lesson_id, sub.name, u.full_name
+               Presorted Key: c.name
+               Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+               ->  Nested Loop Left Join  (cost=2.11..1416.33 rows=41 width=40) (actual time=0.083..2.149 rows=21 loops=1)
+                     ->  Nested Loop  (cost=1.82..1174.49 rows=31 width=36) (actual time=0.075..2.125 rows=12 loops=1)
+                           Join Filter: (c.classroom_id = l.classroom_id)
+                           Rows Removed by Join Filter: 60
+                           ->  Index Scan using uq_classrooms_name on classrooms c  (cost=0.13..12.22 rows=6 width=11) (actual time=0.005..0.007 rows=6 loops=1)
+                           ->  Materialize  (cost=1.69..1159.56 rows=31 width=33) (actual time=0.012..0.352 rows=12 loops=6)
+                                 ->  Nested Loop  (cost=1.69..1159.40 rows=31 width=33) (actual time=0.067..2.107 rows=12 loops=1)
+                                       Join Filter: (sub.subject_id = l.subject_id)
+                                       Rows Removed by Join Filter: 40
+                                       ->  Nested Loop  (cost=1.69..1153.56 rows=31 width=29) (actual time=0.062..2.096 rows=12 loops=1)
+                                             Join Filter: (t.teacher_id = l.teacher_id)
+                                             Rows Removed by Join Filter: 168
+                                             ->  Seq Scan on lessons l  (cost=0.00..1143.26 rows=31 width=20) (actual time=0.031..2.053 rows=12 loops=1)
+                                                   Filter: (lesson_date = CURRENT_DATE)
+                                                   Rows Removed by Filter: 38739
+                                             ->  Materialize  (cost=1.69..3.36 rows=15 width=17) (actual time=0.002..0.003 rows=15 loops=12)
+                                                   ->  Merge Join  (cost=1.69..3.28 rows=15 width=17) (actual time=0.021..0.027 rows=15 loops=1)
+                                                         Merge Cond: (u.user_id = t.user_id)
+                                                         ->  Index Scan using pk_users on users u  (cost=0.14..22.68 rows=236 width=17) (actual time=0.005..0.007 rows=17 loops=1)
+                                                         ->  Sort  (cost=1.44..1.48 rows=15 width=8) (actual time=0.014..0.015 rows=15 loops=1)
+                                                               Sort Key: t.user_id
+                                                               Sort Method: quicksort  Memory: 25kB
+                                                               ->  Seq Scan on teachers t  (cost=0.00..1.15 rows=15 width=8) (actual time=0.001..0.002 rows=15 loops=1)
+                                       ->  Materialize  (cost=0.00..1.17 rows=11 width=12) (actual time=0.000..0.001 rows=4 loops=12)
+                                             ->  Seq Scan on subjects sub  (cost=0.00..1.11 rows=11 width=12) (actual time=0.001..0.002 rows=9 loops=1)
+                     ->  Index Only Scan using pk_lesson_participants on lesson_participants p  (cost=0.29..7.79 rows=1 width=8) (actual time=0.001..0.002 rows=2 loops=12)
+                           Index Cond: (lesson_id = l.lesson_id)
+                           Heap Fetches: 21
+ Planning Time: 0.677 ms
+ Execution Time: 2.288 ms
+(39 rows)
+
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1986.51..1987.19 rows=270 width=30) (actual time=5.375..5.385 rows=277 loops=1)
+   Sort Key: l.lesson_date DESC, l.slot DESC
+   Sort Method: quicksort  Memory: 41kB
+   ->  Hash Join  (cost=922.17..1975.61 rows=270 width=30) (actual time=1.697..5.328 rows=277 loops=1)
+         Hash Cond: (l.classroom_id = c.classroom_id)
+         ->  Hash Join  (cost=921.04..1973.26 rows=270 width=27) (actual time=1.682..5.280 rows=277 loops=1)
+               Hash Cond: (l.subject_id = sub.subject_id)
+               ->  Hash Join  (cost=919.79..1971.03 rows=270 width=23) (actual time=1.670..5.236 rows=277 loops=1)
+                     Hash Cond: (l.lesson_id = p.lesson_id)
+                     ->  Seq Scan on lessons l  (cost=0.00..949.51 rows=38751 width=27) (actual time=0.001..1.958 rows=38751 loops=1)
+                     ->  Hash  (cost=916.41..916.41 rows=270 width=4) (actual time=1.653..1.653 rows=277 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 18kB
+                           ->  Seq Scan on lesson_participants p  (cost=0.00..916.41 rows=270 width=4) (actual time=0.005..1.635 rows=277 loops=1)
+                                 Filter: (student_id = 43)
+                                 Rows Removed by Filter: 50876
+               ->  Hash  (cost=1.11..1.11 rows=11 width=12) (actual time=0.004..0.005 rows=11 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     ->  Seq Scan on subjects sub  (cost=0.00..1.11 rows=11 width=12) (actual time=0.001..0.002 rows=11 loops=1)
+         ->  Hash  (cost=1.06..1.06 rows=6 width=11) (actual time=0.008..0.008 rows=6 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               ->  Seq Scan on classrooms c  (cost=0.00..1.06 rows=6 width=11) (actual time=0.002..0.003 rows=6 loops=1)
+ Planning Time: 0.184 ms
+ Execution Time: 5.408 ms
+(23 rows)
+
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1342.78..1342.85 rows=26 width=23) (actual time=1.839..1.840 rows=15 loops=1)
+   Sort Key: l.lesson_date DESC, l.slot
+   Sort Method: quicksort  Memory: 25kB
+   ->  Nested Loop  (cost=0.00..1342.17 rows=26 width=23) (actual time=0.021..1.832 rows=15 loops=1)
+         Join Filter: (sub.subject_id = l.subject_id)
+         Rows Removed by Join Filter: 30
+         ->  Seq Scan on lessons l  (cost=0.00..1337.02 rows=26 width=19) (actual time=0.018..1.824 rows=15 loops=1)
+               Filter: ((teacher_id = 3) AND (lesson_date >= (CURRENT_DATE - 30)))
+               Rows Removed by Filter: 38736
+         ->  Materialize  (cost=0.00..1.17 rows=11 width=12) (actual time=0.000..0.000 rows=3 loops=15)
+               ->  Seq Scan on subjects sub  (cost=0.00..1.11 rows=11 width=12) (actual time=0.001..0.001 rows=3 loops=1)
+ Planning Time: 0.103 ms
+ Execution Time: 1.851 ms
+(13 rows)
+
+                                                                                QUERY PLAN                                                                                 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=135.58..135.59 rows=1 width=20) (actual time=0.049..0.050 rows=2 loops=1)
+   Sort Key: l.slot
+   Sort Method: quicksort  Memory: 25kB
+   ->  GroupAggregate  (cost=135.50..135.57 rows=1 width=20) (actual time=0.046..0.047 rows=2 loops=1)
+         Group Key: l.lesson_id, c.capacity
+         Filter: (count(p.student_id) < c.capacity)
+         ->  Sort  (cost=135.50..135.51 rows=3 width=16) (actual time=0.043..0.044 rows=6 loops=1)
+               Sort Key: l.lesson_id, c.capacity
+               Sort Method: quicksort  Memory: 25kB
+               ->  Nested Loop Left Join  (cost=0.58..135.48 rows=3 width=16) (actual time=0.024..0.041 rows=6 loops=1)
+                     ->  Nested Loop  (cost=0.29..118.85 rows=2 width=12) (actual time=0.017..0.031 rows=2 loops=1)
+                           ->  Seq Scan on classrooms c  (cost=0.00..1.06 rows=6 width=8) (actual time=0.002..0.002 rows=6 loops=1)
+                           ->  Index Scan using uq_classroom_slot on lessons l  (cost=0.29..19.62 rows=1 width=12) (actual time=0.004..0.004 rows=0 loops=6)
+                                 Index Cond: ((classroom_id = c.classroom_id) AND (lesson_date = (CURRENT_DATE + 1)))
+                                 Filter: (is_public AND (subject_id = 1))
+                                 Rows Removed by Filter: 2
+                     ->  Index Only Scan using pk_lesson_participants on lesson_participants p  (cost=0.29..8.31 rows=1 width=8) (actual time=0.004..0.004 rows=3 loops=2)
+                           Index Cond: (lesson_id = l.lesson_id)
+                           Heap Fetches: 6
+ Planning Time: 0.218 ms
+ Execution Time: 0.067 ms
+(21 rows)
+
+                                                                                             QUERY PLAN                                                                                              
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=4019.93..4022.26 rows=20 width=68) (actual time=22.656..25.639 rows=20 loops=1)
+   ->  Gather Merge  (cost=4019.93..4022.96 rows=26 width=68) (actual time=22.655..25.636 rows=20 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         ->  Sort  (cost=3019.90..3019.94 rows=13 width=68) (actual time=10.299..10.304 rows=7 loops=3)
+               Sort Key: ('odendi'::text) DESC, u.full_name
+               Sort Method: quicksort  Memory: 27kB
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Parallel Append  (cost=6.98..3019.66 rows=13 width=68) (actual time=6.617..10.266 rows=10 loops=3)
+                     ->  Nested Loop  (cost=1509.25..3019.60 rows=27 width=68) (actual time=19.296..19.299 rows=0 loops=1)
+                           ->  Hash Join  (cost=1509.10..3010.30 rows=27 width=4) (actual time=19.295..19.298 rows=0 loops=1)
+                                 Hash Cond: (s.student_id = p.student_id)
+                                 ->  Hash Right Anti Join  (cost=1502.85..3003.97 rows=31 width=8) (actual time=19.205..19.211 rows=31 loops=1)
+                                       Hash Cond: (lp.student_id = s.student_id)
+                                       ->  Hash Join  (cost=1495.90..2418.72 rows=47470 width=4) (actual time=8.443..16.457 rows=48393 loops=1)
+                                             Hash Cond: (lp.lesson_id = l.lesson_id)
+                                             ->  Seq Scan on lesson_participants lp  (cost=0.00..788.53 rows=51153 width=8) (actual time=0.009..2.258 rows=51153 loops=1)
+                                             ->  Hash  (cost=1046.39..1046.39 rows=35961 width=4) (actual time=8.232..8.232 rows=35991 loops=1)
+                                                   Buckets: 65536  Batches: 1  Memory Usage: 1778kB
+                                                   ->  Seq Scan on lessons l  (cost=0.00..1046.39 rows=35961 width=4) (actual time=0.010..4.502 rows=35991 loops=1)
+                                                         Filter: ((status)::text = 'active'::text)
+                                                         Rows Removed by Filter: 2760
+                                       ->  Hash  (cost=4.20..4.20 rows=220 width=8) (actual time=0.035..0.035 rows=220 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 17kB
+                                             ->  Seq Scan on students s  (cost=0.00..4.20 rows=220 width=8) (actual time=0.008..0.019 rows=220 loops=1)
+                                 ->  Hash  (cost=3.89..3.89 rows=189 width=4) (actual time=0.039..0.039 rows=189 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                                       ->  Seq Scan on payments p  (cost=0.00..3.89 rows=189 width=4) (actual time=0.009..0.020 rows=189 loops=1)
+                           ->  Index Scan using pk_users on users u  (cost=0.14..0.34 rows=1 width=40) (never executed)
+                                 Index Cond: (user_id = s.user_id)
+                     ->  Nested Loop  (cost=6.98..2123.38 rows=4 width=68) (actual time=0.553..11.488 rows=31 loops=1)
+                           ->  Nested Loop Anti Join  (cost=6.83..2122.00 rows=4 width=4) (actual time=0.545..11.421 rows=31 loops=1)
+                                 ->  Hash Anti Join  (cost=6.25..11.55 rows=31 width=8) (actual time=0.044..0.091 rows=31 loops=1)
+                                       Hash Cond: (s_1.student_id = p_1.student_id)
+                                       ->  Seq Scan on students s_1  (cost=0.00..4.20 rows=220 width=8) (actual time=0.003..0.013 rows=220 loops=1)
+                                       ->  Hash  (cost=3.89..3.89 rows=189 width=4) (actual time=0.026..0.026 rows=189 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                                             ->  Seq Scan on payments p_1  (cost=0.00..3.89 rows=189 width=4) (actual time=0.002..0.011 rows=189 loops=1)
+                                 ->  Nested Loop  (cost=0.58..494.61 rows=251 width=4) (actual time=0.365..0.365 rows=0 loops=31)
+                                       ->  Index Only Scan using pk_lesson_participants on lesson_participants lp_1  (cost=0.29..394.15 rows=271 width=8) (actual time=0.365..0.365 rows=0 loops=31)
+                                             Index Cond: (student_id = s_1.student_id)
+                                             Heap Fetches: 0
+                                       ->  Index Scan using pk_lessons on lessons l_1  (cost=0.29..0.37 rows=1 width=4) (never executed)
+                                             Index Cond: (lesson_id = lp_1.lesson_id)
+                                             Filter: ((status)::text = 'active'::text)
+                           ->  Index Scan using pk_users on users u_1  (cost=0.14..0.34 rows=1 width=40) (actual time=0.001..0.001 rows=1 loops=31)
+                                 Index Cond: (user_id = s_1.user_id)
+ Planning Time: 0.557 ms
+ Execution Time: 25.690 ms
+(50 rows)
+
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2463.98..2464.00 rows=6 width=35) (actual time=13.365..13.368 rows=6 loops=1)
+   Sort Key: (((100 * u.dolu_slot) / ((count(*)) * 11))) DESC, c.name
+   Sort Method: quicksort  Memory: 25kB
+   ->  Nested Loop  (cost=2462.69..2463.91 rows=6 width=35) (actual time=13.349..13.354 rows=6 loops=1)
+         ->  Aggregate  (cost=1074.09..1074.10 rows=1 width=8) (actual time=4.934..4.935 rows=1 loops=1)
+               ->  HashAggregate  (cost=1046.39..1058.70 rows=1231 width=4) (actual time=4.840..4.901 rows=1231 loops=1)
+                     Group Key: lessons.lesson_date
+                     Batches: 1  Memory Usage: 129kB
+                     ->  Seq Scan on lessons  (cost=0.00..949.51 rows=38751 width=4) (actual time=0.004..1.878 rows=38751 loops=1)
+         ->  Hash Join  (cost=1388.60..1389.69 rows=6 width=19) (actual time=8.412..8.415 rows=6 loops=1)
+               Hash Cond: (c.classroom_id = u.classroom_id)
+               ->  Seq Scan on classrooms c  (cost=0.00..1.06 rows=6 width=15) (actual time=0.004..0.005 rows=6 loops=1)
+               ->  Hash  (cost=1388.53..1388.53 rows=6 width=12) (actual time=8.395..8.396 rows=6 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     ->  Subquery Scan on u  (cost=1388.41..1388.53 rows=6 width=12) (actual time=8.386..8.389 rows=6 loops=1)
+                           ->  HashAggregate  (cost=1388.41..1388.47 rows=6 width=12) (actual time=8.385..8.386 rows=6 loops=1)
+                                 Group Key: c_1.classroom_id
+                                 Batches: 1  Memory Usage: 24kB
+                                 ->  Hash Right Join  (cost=1.14..1208.60 rows=35961 width=8) (actual time=0.025..5.816 rows=35991 loops=1)
+                                       Hash Cond: (l.classroom_id = c_1.classroom_id)
+                                       ->  Seq Scan on lessons l  (cost=0.00..1046.39 rows=35961 width=8) (actual time=0.007..2.794 rows=35991 loops=1)
+                                             Filter: ((status)::text = 'active'::text)
+                                             Rows Removed by Filter: 2760
+                                       ->  Hash  (cost=1.06..1.06 rows=6 width=4) (actual time=0.006..0.006 rows=6 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                             ->  Seq Scan on classrooms c_1  (cost=0.00..1.06 rows=6 width=4) (actual time=0.002..0.002 rows=6 loops=1)
+ Planning Time: 0.348 ms
+ Execution Time: 13.420 ms
+(28 rows)
+
+                                                                          QUERY PLAN                                                                           
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=832106.18..832109.13 rows=1180 width=37) (actual time=148.480..148.484 rows=9 loops=1)
+   Sort Key: teacher_stats.ders_sayisi DESC
+   Sort Method: quicksort  Memory: 25kB
+   ->  Subquery Scan on teacher_stats  (cost=1685.36..832045.97 rows=1180 width=37) (actual time=135.087..148.474 rows=9 loops=1)
+         ->  GroupAggregate  (cost=1685.36..832028.27 rows=1180 width=33) (actual time=135.085..148.470 rows=9 loops=1)
+               Group Key: t.teacher_id, u.full_name
+               Filter: ((count(*))::numeric > $1)
+               Rows Removed by Filter: 6
+               InitPlan 2 (returns $1)
+                 ->  Aggregate  (cost=1226.53..1226.54 rows=1 width=32) (actual time=4.283..4.285 rows=1 loops=1)
+                       ->  HashAggregate  (cost=1226.19..1226.34 rows=15 width=12) (actual time=4.265..4.267 rows=15 loops=1)
+                             Group Key: lessons.teacher_id
+                             Batches: 1  Memory Usage: 24kB
+                             ->  Seq Scan on lessons  (cost=0.00..1046.39 rows=35961 width=4) (actual time=0.004..2.138 rows=35991 loops=1)
+                                   Filter: ((status)::text = 'active'::text)
+                                   Rows Removed by Filter: 2760
+               ->  Incremental Sort  (cost=458.82..6328.57 rows=35961 width=17) (actual time=128.655..139.236 rows=35991 loops=1)
+                     Sort Key: t.teacher_id, u.full_name
+                     Presorted Key: t.teacher_id
+                     Full-sort Groups: 15  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+                     Pre-sorted Groups: 15  Sort Method: quicksort  Average Memory: 209kB  Peak Memory: 211kB
+                     ->  Nested Loop  (cost=71.68..3860.04 rows=35961 width=17) (actual time=127.767..136.144 rows=35991 loops=1)
+                           ->  Nested Loop  (cost=0.28..54.82 rows=15 width=17) (actual time=127.599..127.630 rows=15 loops=1)
+                                 ->  Index Scan using pk_teachers on teachers t  (cost=0.14..12.36 rows=15 width=8) (actual time=0.011..0.018 rows=15 loops=1)
+                                 ->  Index Scan using pk_users on users u  (cost=0.14..2.83 rows=1 width=17) (actual time=0.002..0.002 rows=1 loops=15)
+                                       Index Cond: (user_id = t.user_id)
+                           ->  Bitmap Heap Scan on lessons l  (cost=71.40..229.71 rows=2397 width=4) (actual time=0.113..0.460 rows=2399 loops=15)
+                                 Recheck Cond: ((t.teacher_id = teacher_id) AND ((status)::text = 'active'::text))
+                                 Heap Blocks: exact=7890
+                                 ->  Bitmap Index Scan on uq_teacher_slot  (cost=0.00..70.80 rows=2397 width=0) (actual time=0.091..0.091 rows=3385 loops=15)
+                                       Index Cond: (teacher_id = t.teacher_id)
+               SubPlan 1
+                 ->  Aggregate  (cost=698.42..698.43 rows=1 width=8) (actual time=0.386..0.387 rows=1 loops=9)
+                       ->  Bitmap Heap Scan on lessons p  (cost=98.47..696.42 rows=800 width=0) (actual time=0.110..0.366 rows=805 loops=9)
+                             Recheck Cond: ((teacher_id = t.teacher_id) AND ((status)::text = 'active'::text))
+                             Filter: is_public
+                             Rows Removed by Filter: 1609
+                             Heap Blocks: exact=4734
+                             ->  Bitmap Index Scan on uq_teacher_slot  (cost=0.00..98.27 rows=2397 width=0) (actual time=0.086..0.086 rows=3407 loops=9)
+                                   Index Cond: (teacher_id = t.teacher_id)
+ Planning Time: 0.268 ms
+ JIT:
+   Functions: 35
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 0.772 ms, Inlining 37.052 ms, Optimization 50.748 ms, Emission 39.788 ms, Total 128.362 ms
+ Execution Time: 160.238 ms
+(46 rows)
+
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+ANALYZE
+                                                                                    QUERY PLAN                                                                                    
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=361.79..361.90 rows=41 width=44) (actual time=0.098..0.100 rows=12 loops=1)
+   Sort Key: l.slot, c.name
+   Sort Method: quicksort  Memory: 25kB
+   ->  GroupAggregate  (cost=359.67..360.70 rows=41 width=44) (actual time=0.088..0.094 rows=12 loops=1)
+         Group Key: c.name, l.lesson_id, sub.name, u.full_name
+         ->  Sort  (cost=359.67..359.77 rows=41 width=40) (actual time=0.086..0.087 rows=21 loops=1)
+               Sort Key: c.name, l.lesson_id, sub.name, u.full_name
+               Sort Method: quicksort  Memory: 26kB
+               ->  Nested Loop  (cost=9.54..358.57 rows=41 width=40) (actual time=0.051..0.078 rows=21 loops=1)
+                     Join Filter: (c.classroom_id = l.classroom_id)
+                     Rows Removed by Join Filter: 68
+                     ->  Nested Loop Left Join  (cost=9.54..354.26 rows=41 width=37) (actual time=0.048..0.067 rows=21 loops=1)
+                           ->  Hash Join  (cost=9.25..112.41 rows=31 width=33) (actual time=0.044..0.050 rows=12 loops=1)
+                                 Hash Cond: (l.subject_id = sub.subject_id)
+                                 ->  Hash Join  (cost=8.00..111.05 rows=31 width=29) (actual time=0.034..0.039 rows=12 loops=1)
+                                       Hash Cond: (l.teacher_id = t.teacher_id)
+                                       ->  Bitmap Heap Scan on lessons l  (cost=4.53..107.16 rows=31 width=20) (actual time=0.016..0.018 rows=12 loops=1)
+                                             Recheck Cond: (lesson_date = CURRENT_DATE)
+                                             Heap Blocks: exact=2
+                                             ->  Bitmap Index Scan on ix_lessons_lesson_date  (cost=0.00..4.53 rows=31 width=0) (actual time=0.014..0.014 rows=12 loops=1)
+                                                   Index Cond: (lesson_date = CURRENT_DATE)
+                                       ->  Hash  (cost=3.28..3.28 rows=15 width=17) (actual time=0.015..0.016 rows=15 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                             ->  Merge Join  (cost=1.69..3.28 rows=15 width=17) (actual time=0.009..0.014 rows=15 loops=1)
+                                                   Merge Cond: (u.user_id = t.user_id)
+                                                   ->  Index Scan using pk_users on users u  (cost=0.14..22.68 rows=236 width=17) (actual time=0.002..0.004 rows=17 loops=1)
+                                                   ->  Sort  (cost=1.44..1.48 rows=15 width=8) (actual time=0.005..0.006 rows=15 loops=1)
+                                                         Sort Key: t.user_id
+                                                         Sort Method: quicksort  Memory: 25kB
+                                                         ->  Seq Scan on teachers t  (cost=0.00..1.15 rows=15 width=8) (actual time=0.001..0.002 rows=15 loops=1)
+                                 ->  Hash  (cost=1.11..1.11 rows=11 width=12) (actual time=0.006..0.006 rows=11 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       ->  Seq Scan on subjects sub  (cost=0.00..1.11 rows=11 width=12) (actual time=0.003..0.004 rows=11 loops=1)
+                           ->  Index Only Scan using pk_lesson_participants on lesson_participants p  (cost=0.29..7.79 rows=1 width=8) (actual time=0.001..0.001 rows=2 loops=12)
+                                 Index Cond: (lesson_id = l.lesson_id)
+                                 Heap Fetches: 21
+                     ->  Materialize  (cost=0.00..1.09 rows=6 width=11) (actual time=0.000..0.000 rows=4 loops=21)
+                           ->  Seq Scan on classrooms c  (cost=0.00..1.06 rows=6 width=11) (actual time=0.001..0.001 rows=6 loops=1)
+ Planning Time: 0.531 ms
+ Execution Time: 0.132 ms
+(40 rows)
+
+                                                                               QUERY PLAN                                                                                
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1365.28..1365.96 rows=270 width=30) (actual time=3.846..3.857 rows=277 loops=1)
+   Sort Key: l.lesson_date DESC, l.slot DESC
+   Sort Method: quicksort  Memory: 41kB
+   ->  Hash Join  (cost=300.94..1354.38 rows=270 width=30) (actual time=0.179..3.809 rows=277 loops=1)
+         Hash Cond: (l.classroom_id = c.classroom_id)
+         ->  Hash Join  (cost=299.80..1352.03 rows=270 width=27) (actual time=0.171..3.767 rows=277 loops=1)
+               Hash Cond: (l.subject_id = sub.subject_id)
+               ->  Hash Join  (cost=298.56..1349.80 rows=270 width=23) (actual time=0.166..3.727 rows=277 loops=1)
+                     Hash Cond: (l.lesson_id = p.lesson_id)
+                     ->  Seq Scan on lessons l  (cost=0.00..949.51 rows=38751 width=27) (actual time=0.001..1.964 rows=38751 loops=1)
+                     ->  Hash  (cost=295.18..295.18 rows=270 width=4) (actual time=0.154..0.156 rows=277 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 18kB
+                           ->  Bitmap Heap Scan on lesson_participants p  (cost=6.38..295.18 rows=270 width=4) (actual time=0.029..0.141 rows=277 loops=1)
+                                 Recheck Cond: (student_id = 43)
+                                 Heap Blocks: exact=199
+                                 ->  Bitmap Index Scan on ix_lesson_participants_student  (cost=0.00..6.32 rows=270 width=0) (actual time=0.018..0.018 rows=277 loops=1)
+                                       Index Cond: (student_id = 43)
+               ->  Hash  (cost=1.11..1.11 rows=11 width=12) (actual time=0.002..0.003 rows=11 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     ->  Seq Scan on subjects sub  (cost=0.00..1.11 rows=11 width=12) (actual time=0.001..0.001 rows=11 loops=1)
+         ->  Hash  (cost=1.06..1.06 rows=6 width=11) (actual time=0.003..0.004 rows=6 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               ->  Seq Scan on classrooms c  (cost=0.00..1.06 rows=6 width=11) (actual time=0.002..0.002 rows=6 loops=1)
+ Planning Time: 0.137 ms
+ Execution Time: 3.882 ms
+(25 rows)
+
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=128.55..128.62 rows=26 width=23) (actual time=0.122..0.123 rows=15 loops=1)
+   Sort Key: l.lesson_date DESC, l.slot
+   Sort Method: quicksort  Memory: 25kB
+   ->  Hash Join  (cost=40.11..127.94 rows=26 width=23) (actual time=0.103..0.111 rows=15 loops=1)
+         Hash Cond: (l.subject_id = sub.subject_id)
+         ->  Bitmap Heap Scan on lessons l  (cost=38.86..126.60 rows=26 width=19) (actual time=0.094..0.100 rows=15 loops=1)
+               Recheck Cond: ((lesson_date >= (CURRENT_DATE - 30)) AND (teacher_id = 3))
+               Heap Blocks: exact=7
+               ->  BitmapAnd  (cost=38.86..38.86 rows=26 width=0) (actual time=0.092..0.092 rows=0 loops=1)
+                     ->  Bitmap Index Scan on ix_lessons_lesson_date  (cost=0.00..7.21 rows=389 width=0) (actual time=0.008..0.009 rows=360 loops=1)
+                           Index Cond: (lesson_date >= (CURRENT_DATE - 30))
+                     ->  Bitmap Index Scan on ix_lessons_teacher  (cost=0.00..31.38 rows=2546 width=0) (actual time=0.082..0.082 rows=2559 loops=1)
+                           Index Cond: (teacher_id = 3)
+         ->  Hash  (cost=1.11..1.11 rows=11 width=12) (actual time=0.005..0.005 rows=11 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               ->  Seq Scan on subjects sub  (cost=0.00..1.11 rows=11 width=12) (actual time=0.002..0.003 rows=11 loops=1)
+ Planning Time: 0.119 ms
+ Execution Time: 0.135 ms
+(18 rows)
+
+                                                                                QUERY PLAN                                                                                 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=125.36..125.37 rows=1 width=20) (actual time=0.024..0.024 rows=2 loops=1)
+   Sort Key: l.slot
+   Sort Method: quicksort  Memory: 25kB
+   ->  GroupAggregate  (cost=125.29..125.35 rows=1 width=20) (actual time=0.022..0.023 rows=2 loops=1)
+         Group Key: l.lesson_id, c.capacity
+         Filter: (count(p.student_id) < c.capacity)
+         ->  Sort  (cost=125.29..125.29 rows=3 width=16) (actual time=0.019..0.020 rows=6 loops=1)
+               Sort Key: l.lesson_id, c.capacity
+               Sort Method: quicksort  Memory: 25kB
+               ->  Nested Loop Left Join  (cost=4.82..125.26 rows=3 width=16) (actual time=0.013..0.018 rows=6 loops=1)
+                     ->  Nested Loop  (cost=4.53..108.63 rows=2 width=12) (actual time=0.009..0.011 rows=2 loops=1)
+                           Join Filter: (c.classroom_id = l.classroom_id)
+                           Rows Removed by Join Filter: 10
+                           ->  Seq Scan on classrooms c  (cost=0.00..1.06 rows=6 width=8) (actual time=0.001..0.002 rows=6 loops=1)
+                           ->  Materialize  (cost=4.53..107.39 rows=2 width=12) (actual time=0.001..0.001 rows=2 loops=6)
+                                 ->  Bitmap Heap Scan on lessons l  (cost=4.53..107.38 rows=2 width=12) (actual time=0.005..0.006 rows=2 loops=1)
+                                       Recheck Cond: (lesson_date = (CURRENT_DATE + 1))
+                                       Filter: (is_public AND (subject_id = 1) AND ((status)::text = 'active'::text))
+                                       Rows Removed by Filter: 10
+                                       Heap Blocks: exact=2
+                                       ->  Bitmap Index Scan on ix_lessons_lesson_date  (cost=0.00..4.53 rows=31 width=0) (actual time=0.002..0.002 rows=12 loops=1)
+                                             Index Cond: (lesson_date = (CURRENT_DATE + 1))
+                     ->  Index Only Scan using pk_lesson_participants on lesson_participants p  (cost=0.29..8.31 rows=1 width=8) (actual time=0.002..0.003 rows=3 loops=2)
+                           Index Cond: (lesson_id = l.lesson_id)
+                           Heap Fetches: 6
+ Planning Time: 0.163 ms
+ Execution Time: 0.039 ms
+(27 rows)
+
+                                                                                           QUERY PLAN                                                                                            
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=3530.48..3530.53 rows=20 width=68) (actual time=15.719..15.733 rows=20 loops=1)
+   ->  Sort  (cost=3530.48..3530.56 rows=31 width=68) (actual time=15.718..15.731 rows=20 loops=1)
+         Sort Key: ('odendi'::text) DESC, u.full_name
+         Sort Method: quicksort  Memory: 27kB
+         ->  Append  (cost=1509.82..3529.71 rows=31 width=68) (actual time=15.504..15.702 rows=31 loops=1)
+               ->  Nested Loop  (cost=1509.82..3020.91 rows=27 width=68) (actual time=15.433..15.443 rows=0 loops=1)
+                     ->  Hash Join  (cost=1509.68..3011.61 rows=27 width=4) (actual time=15.433..15.442 rows=0 loops=1)
+                           Hash Cond: (s.student_id = p.student_id)
+                           ->  Hash Right Anti Join  (cost=1503.43..3005.28 rows=31 width=8) (actual time=15.403..15.410 rows=31 loops=1)
+                                 Hash Cond: (lp.student_id = s.student_id)
+                                 ->  Hash Join  (cost=1496.48..2419.29 rows=47531 width=4) (actual time=5.152..12.717 rows=48393 loops=1)
+                                       Hash Cond: (lp.lesson_id = l.lesson_id)
+                                       ->  Seq Scan on lesson_participants lp  (cost=0.00..788.53 rows=51153 width=8) (actual time=0.004..2.539 rows=51153 loops=1)
+                                       ->  Hash  (cost=1046.39..1046.39 rows=36007 width=4) (actual time=5.133..5.135 rows=35991 loops=1)
+                                             Buckets: 65536  Batches: 1  Memory Usage: 1778kB
+                                             ->  Seq Scan on lessons l  (cost=0.00..1046.39 rows=36007 width=4) (actual time=0.002..2.896 rows=35991 loops=1)
+                                                   Filter: ((status)::text = 'active'::text)
+                                                   Rows Removed by Filter: 2760
+                                 ->  Hash  (cost=4.20..4.20 rows=220 width=8) (actual time=0.024..0.024 rows=220 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 17kB
+                                       ->  Seq Scan on students s  (cost=0.00..4.20 rows=220 width=8) (actual time=0.002..0.012 rows=220 loops=1)
+                           ->  Hash  (cost=3.89..3.89 rows=189 width=4) (actual time=0.020..0.026 rows=189 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                                 ->  Seq Scan on payments p  (cost=0.00..3.89 rows=189 width=4) (actual time=0.003..0.011 rows=189 loops=1)
+                     ->  Index Scan using pk_users on users u  (cost=0.14..0.34 rows=1 width=40) (never executed)
+                           Index Cond: (user_id = s.user_id)
+               ->  Nested Loop  (cost=6.98..508.65 rows=4 width=68) (actual time=0.070..0.255 rows=31 loops=1)
+                     ->  Nested Loop Anti Join  (cost=6.83..507.27 rows=4 width=4) (actual time=0.063..0.220 rows=31 loops=1)
+                           ->  Hash Anti Join  (cost=6.25..11.55 rows=31 width=8) (actual time=0.040..0.063 rows=31 loops=1)
+                                 Hash Cond: (s_1.student_id = p_1.student_id)
+                                 ->  Seq Scan on students s_1  (cost=0.00..4.20 rows=220 width=8) (actual time=0.004..0.012 rows=220 loops=1)
+                                 ->  Hash  (cost=3.89..3.89 rows=189 width=4) (actual time=0.027..0.028 rows=189 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                                       ->  Seq Scan on payments p_1  (cost=0.00..3.89 rows=189 width=4) (actual time=0.003..0.011 rows=189 loops=1)
+                           ->  Nested Loop  (cost=0.58..111.43 rows=252 width=4) (actual time=0.005..0.005 rows=0 loops=31)
+                                 ->  Index Scan using ix_lesson_participants_student on lesson_participants lp_1  (cost=0.29..10.98 rows=271 width=8) (actual time=0.005..0.005 rows=0 loops=31)
+                                       Index Cond: (student_id = s_1.student_id)
+                                 ->  Index Scan using pk_lessons on lessons l_1  (cost=0.29..0.37 rows=1 width=4) (never executed)
+                                       Index Cond: (lesson_id = lp_1.lesson_id)
+                                       Filter: ((status)::text = 'active'::text)
+                     ->  Index Scan using pk_users on users u_1  (cost=0.14..0.34 rows=1 width=40) (actual time=0.001..0.001 rows=1 loops=31)
+                           Index Cond: (user_id = s_1.user_id)
+ Planning Time: 0.438 ms
+ Execution Time: 15.766 ms
+(44 rows)
+
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2464.41..2464.43 rows=6 width=35) (actual time=12.981..12.984 rows=6 loops=1)
+   Sort Key: (((100 * u.dolu_slot) / ((count(*)) * 11))) DESC, c.name
+   Sort Method: quicksort  Memory: 25kB
+   ->  Nested Loop  (cost=2463.12..2464.33 rows=6 width=35) (actual time=12.971..12.976 rows=6 loops=1)
+         ->  Aggregate  (cost=1074.09..1074.10 rows=1 width=8) (actual time=4.852..4.853 rows=1 loops=1)
+               ->  HashAggregate  (cost=1046.39..1058.70 rows=1231 width=4) (actual time=4.762..4.820 rows=1231 loops=1)
+                     Group Key: lessons.lesson_date
+                     Batches: 1  Memory Usage: 129kB
+                     ->  Seq Scan on lessons  (cost=0.00..949.51 rows=38751 width=4) (actual time=0.003..1.832 rows=38751 loops=1)
+         ->  Hash Join  (cost=1389.03..1390.12 rows=6 width=19) (actual time=8.118..8.121 rows=6 loops=1)
+               Hash Cond: (c.classroom_id = u.classroom_id)
+               ->  Seq Scan on classrooms c  (cost=0.00..1.06 rows=6 width=15) (actual time=0.002..0.003 rows=6 loops=1)
+               ->  Hash  (cost=1388.96..1388.96 rows=6 width=12) (actual time=8.112..8.113 rows=6 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     ->  Subquery Scan on u  (cost=1388.84..1388.96 rows=6 width=12) (actual time=8.108..8.110 rows=6 loops=1)
+                           ->  HashAggregate  (cost=1388.84..1388.90 rows=6 width=12) (actual time=8.108..8.109 rows=6 loops=1)
+                                 Group Key: c_1.classroom_id
+                                 Batches: 1  Memory Usage: 24kB
+                                 ->  Hash Right Join  (cost=1.14..1208.80 rows=36007 width=8) (actual time=0.009..5.582 rows=35991 loops=1)
+                                       Hash Cond: (l.classroom_id = c_1.classroom_id)
+                                       ->  Seq Scan on lessons l  (cost=0.00..1046.39 rows=36007 width=8) (actual time=0.003..2.649 rows=35991 loops=1)
+                                             Filter: ((status)::text = 'active'::text)
+                                             Rows Removed by Filter: 2760
+                                       ->  Hash  (cost=1.06..1.06 rows=6 width=4) (actual time=0.003..0.004 rows=6 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                             ->  Seq Scan on classrooms c_1  (cost=0.00..1.06 rows=6 width=4) (actual time=0.001..0.002 rows=6 loops=1)
+ Planning Time: 0.182 ms
+ Execution Time: 13.022 ms
+(28 rows)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=756192.54..756195.49 rows=1180 width=37) (actual time=124.131..124.135 rows=9 loops=1)
+   Sort Key: teacher_stats.ders_sayisi DESC
+   Sort Method: quicksort  Memory: 25kB
+   ->  Subquery Scan on teacher_stats  (cost=1604.18..756132.33 rows=1180 width=37) (actual time=111.504..124.127 rows=9 loops=1)
+         ->  GroupAggregate  (cost=1604.18..756114.63 rows=1180 width=33) (actual time=111.502..124.123 rows=9 loops=1)
+               Group Key: t.teacher_id, u.full_name
+               Filter: ((count(*))::numeric > $1)
+               Rows Removed by Filter: 6
+               InitPlan 2 (returns $1)
+                 ->  Aggregate  (cost=1226.76..1226.77 rows=1 width=32) (actual time=4.055..4.056 rows=1 loops=1)
+                       ->  HashAggregate  (cost=1226.42..1226.57 rows=15 width=12) (actual time=4.046..4.049 rows=15 loops=1)
+                             Group Key: lessons.teacher_id
+                             Batches: 1  Memory Usage: 24kB
+                             ->  Seq Scan on lessons  (cost=0.00..1046.39 rows=36007 width=4) (actual time=0.004..2.016 rows=35991 loops=1)
+                                   Filter: ((status)::text = 'active'::text)
+                                   Rows Removed by Filter: 2760
+               ->  Incremental Sort  (cost=377.40..5719.30 rows=36007 width=17) (actual time=104.982..115.711 rows=35991 loops=1)
+                     Sort Key: t.teacher_id, u.full_name
+                     Presorted Key: t.teacher_id
+                     Full-sort Groups: 15  Sort Method: quicksort  Average Memory: 28kB  Peak Memory: 28kB
+                     Pre-sorted Groups: 15  Sort Method: quicksort  Average Memory: 209kB  Peak Memory: 211kB
+                     ->  Nested Loop  (cost=28.01..3247.28 rows=36007 width=17) (actual time=103.977..112.605 rows=35991 loops=1)
+                           ->  Nested Loop  (cost=0.28..54.82 rows=15 width=17) (actual time=103.819..103.850 rows=15 loops=1)
+                                 ->  Index Scan using pk_teachers on teachers t  (cost=0.14..12.36 rows=15 width=8) (actual time=0.006..0.012 rows=15 loops=1)
+                                 ->  Index Scan using pk_users on users u  (cost=0.14..2.83 rows=1 width=17) (actual time=0.002..0.002 rows=1 loops=15)
+                                       Index Cond: (user_id = t.user_id)
+                           ->  Bitmap Heap Scan on lessons l  (cost=27.73..188.83 rows=2400 width=4) (actual time=0.080..0.475 rows=2399 loops=15)
+                                 Recheck Cond: (t.teacher_id = teacher_id)
+                                 Filter: ((status)::text = 'active'::text)
+                                 Rows Removed by Filter: 184
+                                 Heap Blocks: exact=8429
+                                 ->  Bitmap Index Scan on ix_lessons_teacher  (cost=0.00..27.13 rows=2583 width=0) (actual time=0.053..0.053 rows=2583 loops=15)
+                                       Index Cond: (teacher_id = t.teacher_id)
+               SubPlan 1
+                 ->  Aggregate  (cost=634.60..634.61 rows=1 width=8) (actual time=0.322..0.322 rows=1 loops=9)
+                       ->  Bitmap Heap Scan on lessons p  (cost=31.86..632.61 rows=799 width=0) (actual time=0.062..0.302 rows=805 loops=9)
+                             Recheck Cond: (teacher_id = t.teacher_id)
+                             Filter: (is_public AND ((status)::text = 'active'::text))
+                             Rows Removed by Filter: 1794
+                             Heap Blocks: exact=5058
+                             ->  Bitmap Index Scan on ix_lessons_teacher  (cost=0.00..31.66 rows=2583 width=0) (actual time=0.040..0.040 rows=2599 loops=9)
+                                   Index Cond: (teacher_id = t.teacher_id)
+ Planning Time: 0.273 ms
+ JIT:
+   Functions: 37
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+   Timing: Generation 0.945 ms, Inlining 7.740 ms, Optimization 50.284 ms, Emission 45.798 ms, Total 104.767 ms
+ Execution Time: 125.191 ms
+(48 rows)
+
+DROP INDEX
+DROP INDEX
+DROP INDEX
+ANALYZE
+ANALYZE

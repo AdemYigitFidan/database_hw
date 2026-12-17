@@ -1,0 +1,122 @@
+/* Dershane UI v3 "Printed Timetable" - tokens.
+   Layer 1 = raw values (the ONLY place for colours). Layer 2 = meaning. Layer 3 = component sizes. */
+:root {
+  /* ---- Layer 1: primitives ------------------------------------------------ */
+  --p-white:      #ffffff;
+  --p-grey-50:    #f6f7f9;
+  --p-grey-100:   #eceef1;
+  --p-grey-300:   #d3d8df;
+  --p-grey-500:   #8a929c;   /* 3.1:1 on white: input borders (non-text) */
+  --p-grey-700:   #545c66;   /* 6.8:1 on white: muted text */
+  --p-ink-900:    #1b1f24;   /* body text, strong rules */
+  --p-blue-50:    #eef3fa;
+  --p-blue-100:   #dce7f6;
+  --p-blue-700:   #1d4f91;   /* 8.1:1 on white: the one accent */
+  --p-blue-800:   #153b6e;
+  --p-navy-950:   #101b2d;   /* dark institutional footer surface */
+  --p-navy-800:   #22324c;   /* footer hairline divider */
+  --p-navy-300:   #b6c3d6;   /* 9.4:1 on navy-950: footer muted text */
+  --p-navy-100:   #eef2f8;   /* 15.8:1 on navy-950: footer primary text */
+  --p-chart-up:   #2563eb;   /* matches analytics_charts.py UP_BLUE */
+  --p-chart-down: #dc2626;   /* matches analytics_charts.py DOWN_RED */
+  --p-chart-mid:  #0d9488;   /* matches analytics_charts.py ACCENT */
+  --p-shadow-drawer: 0 10px 30px rgba(16, 27, 45, 0.14);
+  --p-green-50:   #e7f4ec;
+  --p-green-700:  #0b6b3a;
+  --p-red-50:     #fbeceb;
+  --p-red-700:    #b3261e;
+  --p-red-800:    #8c1d17;
+  --p-amber-50:   #fff4d6;
+  --p-amber-800:  #7a4b00;
+  --p-yellow-200: #ffe58a;   /* highlighter focus background */
+  --p-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23545c66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  --p-font-sans:  'Noto Sans', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --p-font-serif: 'Noto Serif', Georgia, 'Times New Roman', serif;
+  --p-font-code:  ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* ---- Layer 2: semantic -------------------------------------------------- */
+  --color-page:            var(--p-white);
+  --color-surface:         var(--p-white);
+  --color-surface-subtle:  var(--p-grey-50);
+  --color-text:            var(--p-ink-900);
+  --color-text-muted:      var(--p-grey-700);
+  --color-rule:            var(--p-grey-300);
+  --color-rule-strong:     var(--p-ink-900);
+  --color-border-input:    var(--p-grey-500);
+  --color-accent:          var(--p-blue-700);
+  --color-accent-hover:    var(--p-blue-800);
+  --color-accent-tint:     var(--p-blue-50);
+  --color-accent-tint-strong: var(--p-blue-100);
+  --color-on-accent:       var(--p-white);
+  --color-link:            var(--p-blue-700);
+  --color-link-hover:      var(--p-blue-800);
+  --color-success:         var(--p-green-700);
+  --color-success-bg:      var(--p-green-50);
+  --color-danger:          var(--p-red-700);
+  --color-danger-hover:    var(--p-red-800);
+  --color-danger-bg:       var(--p-red-50);
+  --color-warning:         var(--p-amber-800);
+  --color-warning-bg:      var(--p-amber-50);
+  --color-info:            var(--p-blue-700);
+  --color-info-bg:         var(--p-blue-50);
+  --color-neutral-bg:      var(--p-grey-100);
+  --color-focus:           var(--p-ink-900);
+  --color-focus-bg:        var(--p-yellow-200);
+  --color-nav-bg:          var(--p-blue-50);
+  --color-th-bg:           var(--p-grey-50);
+  --color-hour-bg:         var(--p-blue-50);   /* timetable hour column */
+  --color-footer-bg:       var(--p-navy-950);
+  --color-footer-border:   var(--p-navy-800);
+  --color-footer-text:     var(--p-navy-100);
+  --color-footer-muted:    var(--p-navy-300);
+  --color-chart-ink:       var(--p-ink-900);
+  --color-chart-up:        var(--p-chart-up);
+  --color-chart-down:      var(--p-chart-down);
+  --color-chart-mid:       var(--p-chart-mid);
+  --shadow-drawer:         var(--p-shadow-drawer);
+  --select-chevron:        var(--p-select-chevron);
+
+  --font-sans:  var(--p-font-sans);
+  --font-serif: var(--p-font-serif);
+  --font-code:  var(--p-font-code);
+
+  /* type scale (rem at 16px root) */
+  --text-xs:    0.8125rem;  /* 13px: absolute minimum (slot grid hour header only) */
+  --text-sm:    0.875rem;   /* 14px: hints, tags, notes, code */
+  --text-table: 0.9375rem;  /* 15px: table cells */
+  --text-base:  1rem;       /* 16px: body, labels, buttons */
+  --text-h3:    1.0625rem;  /* 17px */
+  --text-h2:    1.25rem;    /* 20px */
+  --text-brand: 1.375rem;   /* 22px */
+  --text-h1:    1.875rem;   /* 30px; 26px under 640px */
+  --text-h1-small: 1.625rem;
+  --leading-tight: 1.2;
+  --leading-snug:  1.35;
+  --leading-body:  1.5;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* spacing */
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+  --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+  --space-12: 3rem; --space-16: 4rem;
+
+  /* ---- Layer 3: component ------------------------------------------------- */
+  --radius: 2px;
+  --rule: 1px solid var(--color-rule);
+  --rule-strong: 2px solid var(--color-rule-strong);
+  --rule-register: 3px double var(--color-rule-strong);
+  --header-band: 4px;
+  --nav-active-bar: 3px;
+  --message-bar: 4px;
+  --control-height: 2.5rem;        /* 40px */
+  --control-height-small: 2rem;    /* 32px */
+  --slot-size: 2.75rem;            /* 44px touch target */
+  --content-max: 72rem;
+  --form-max: 34rem;
+  --prose-max: 40rem;
+  --gutter: var(--space-6);
+}
+@media (max-width: 640px) { :root { --gutter: var(--space-4); } }

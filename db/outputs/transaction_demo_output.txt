@@ -1,0 +1,64 @@
+DELETE 0
+    an     | ders_sayisi | katilimci_sayisi 
+-----------+-------------+------------------
+ başlangıç |         900 |             1592
+(1 row)
+
+BEGIN
+ odeme_var | ogrenci_bos | hoca_bu_bransi_veriyor | hoca_bos | secilecek_sinif 
+-----------+-------------+------------------------+----------+-----------------
+ t         | t           | t                      | t        | A101
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+COMMIT
+         an         | ders_sayisi | katilimci_sayisi 
+--------------------+-------------+------------------
+ A sonrası (COMMIT) |         901 |             1593
+(1 row)
+
+ lesson_id | lesson_date | slot |   brans   | sinif | dersi_acan | katilimci 
+-----------+-------------+------+-----------+-------+------------+-----------
+       901 | 2026-12-21  |   10 | Matematik | A101  | Cem Kara   |         1
+(1 row)
+
+BEGIN
+ odeme_var 
+-----------
+ f
+(1 row)
+
+ROLLBACK
+               an                | ders_sayisi | katilimci_sayisi 
+---------------------------------+-------------+------------------
+ B sonrası (ROLLBACK, iş kuralı) |         901 |             1593
+(1 row)
+
+BEGIN
+INSERT 0 1
+             an             | ders_sayisi 
+----------------------------+-------------
+ C içinde, 1. adımdan sonra |         902
+(1 row)
+
+psql:transaction_demo.sql:166: ERROR:  duplicate key value violates unique constraint "uq_teacher_slot"
+DETAIL:  Key (teacher_id, lesson_date, slot)=(2, 2026-12-21, 11) already exists.
+psql:transaction_demo.sql:173: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+                 an                 | ders_sayisi | katilimci_sayisi 
+------------------------------------+-------------+------------------
+ C sonrası (ROLLBACK, kısıt hatası) |         901 |             1593
+(1 row)
+
+ hoca2_icin_kalan_ders 
+-----------------------
+                     0
+(1 row)
+
+DELETE 1
+        an        | ders_sayisi | katilimci_sayisi 
+------------------+-------------+------------------
+ temizlik sonrası |         900 |             1592
+(1 row)
+

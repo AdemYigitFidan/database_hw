@@ -1,0 +1,88 @@
+{# Spacious institutional assistant drawer, bottom-right for authenticated users.
+   Works with plain HTML POST redirects and is progressively enhanced by static/assistant.js. #}
+<details class="assistant"{% if assistant_open %} open{% endif %}>
+  <summary><span class="when-closed">Ask AI</span><span class="when-open">Close assistant</span></summary>
+  <section class="assistant-panel" aria-label="Assistant">
+    <header class="assistant-head">
+      <div class="assistant-head-main">
+        <span class="assistant-title">Assistant</span>
+        <span class="assistant-sub">Read-only · {{ g.user.role|capitalize }} view</span>
+      </div>
+    </header>
+    <div class="assistant-messages" id="assistant-messages">
+      {% for m in assistant_messages %}
+        {% if m.who == "user" %}
+          <p class="assistant-msg assistant-user"><span class="assistant-who">You</span>{{ m.text }}</p>
+        {% else %}
+          <div class="assistant-msg assistant-bot">
+            <span class="assistant-who">AI</span>{{ m.text }}
+            {% if m.sql %}
+              <details class="assistant-sql">
+                <summary>SQL and table</summary>
+                <pre><code>{{ m.sql }}</code></pre>
+                {% if m.params is mapping and m.params %}
+                  <p class="assistant-meta">Parameters: {% for k, v in m.params.items() %}{{ k }} = {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+                {% endif %}
+                {% if m.columns and m.rows %}
+                  <div class="assistant-table">
+                    <table>
+                      <thead><tr>{% for col in m.columns %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+                      <tbody>
+                        {% for row in m.rows %}<tr>{% for cell in row %}<td>{{ cell if cell is not none else "" }}</td>{% endfor %}</tr>{% endfor %}
+                      </tbody>
+                    </table>
+                  </div>
+                {% endif %}
+                {% if m.attempts is not none %}<p class="assistant-meta">Attempts: {{ m.attempts }}{% if m.seconds is not none %} · {{ m.seconds }} s{% endif %}</p>{% endif %}
+              </details>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="assistant-empty">
+          {% if g.user.role == 'student' %}
+            <p class="assistant-empty-lead">Ask a question about your lessons, teachers, subjects or open public lessons.</p>
+            <p class="assistant-examples-label">Examples you can try</p>
+            <ul class="assistant-examples">
+              <li>Which upcoming lessons do I have?</li>
+              <li>Who teaches Matematik?</li>
+              <li>Which public lessons currently have free seats?</li>
+            </ul>
+          {% elif g.user.role == 'teacher' %}
+            <p class="assistant-empty-lead">Ask a question about your teaching schedule, enrolled students, classrooms or subjects.</p>
+            <p class="assistant-examples-label">Examples you can try</p>
+            <ul class="assistant-examples">
+              <li>How many upcoming lessons do I have this week?</li>
+              <li>Which students are enrolled in my next lesson?</li>
+              <li>Which classrooms do I teach in most often?</li>
+            </ul>
+          {% else %}
+            <p class="assistant-empty-lead">Ask a question across the full schedule, teacher workloads, classrooms and student records.</p>
+            <p class="assistant-examples-label">Examples you can try</p>
+            <ul class="assistant-examples">
+              <li>How many active lessons are scheduled this week?</li>
+              <li>Which teacher has the most active lessons?</li>
+              <li>How many students have not paid the registration fee?</li>
+            </ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="assistant-foot">
+      <form class="assistant-form" method="post" action="{{ url_for('assistant.ask') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+        <input type="text" name="question" maxlength="500" placeholder="Ask a question about your data…" autocomplete="off" aria-label="Question">
+        <button type="submit">Send</button>
+      </form>
+      <div class="assistant-bar">
+        <span class="assistant-scope">Read-only answers. Questions never change database records.</span>
+        <form class="assistant-clear" method="post" action="{{ url_for('assistant.clear') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+          <button type="submit" class="button-link">Clear chat</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</details>

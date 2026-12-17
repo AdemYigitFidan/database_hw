@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block page_class %} page-auth{% endblock %}
+{% block content %}
+  <div class="auth-layout">
+    <div class="auth-main">
+      <h1>Log in</h1>
+      <p class="page-lede">Students, teachers and the principal all log in here.</p>
+      <form method="post" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="field">
+          <span class="field-label">Email</span>
+          <input type="email" name="email" value="{{ email or '' }}" required autofocus>
+        </label>
+        <label class="field">
+          <span class="field-label">Password</span>
+          <input type="password" name="password" required>
+        </label>
+        <div class="form-actions">
+          <button>Log in</button>
+        </div>
+      </form>
+      <p class="auth-switch">No account? <a href="{{ url_for('auth.register') }}">Sign up</a> (students only).</p>
+
+      {% if demo %}
+        <section class="demo-login panel" aria-labelledby="demo-heading">
+          <h2 id="demo-heading">Switch role (demo accounts)</h2>
+          <p class="note">For the presentation: each button logs you in as that account.</p>
+          <div class="role-grid">
+            {% for key, (label, email) in demo.items() %}
+              <form method="post" action="{{ url_for('auth.demo_login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="account" value="{{ key }}">
+                <button class="role-button">
+                  <span class="role-button-name">{{ label }}</span>
+                  <span class="role-button-email">{{ email }}</span>
+                </button>
+              </form>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    </div>
+    {% include "auth/_panel.html" %}
+  </div>
+{% endblock %}

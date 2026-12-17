@@ -1,0 +1,21 @@
+BEGIN
+INSERT 0 37851
+UPDATE 2703
+UPDATE 12617
+INSERT 0 37851
+INSERT 0 11716
+COMMIT
+ANALYZE
+        tablo        | satir_sayisi 
+---------------------+--------------
+ lessons             |        38751
+ lesson_participants |        51159
+(2 rows)
+
+                 kontrol                  | ihlal_sayisi 
+------------------------------------------+--------------
+ Pazar günü yapılan ders                  |            0
+ Aynı saatte iki aktif dersi olan öğrenci |            0
+ Kapasitesini aşan aktif ders             |            0
+(3 rows)
+

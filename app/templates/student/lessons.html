@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}My Lessons{% endblock %}
+
+{% macro lesson_table(rows, caption, actions=false) %}
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">{{ caption }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Time</th>
+          <th scope="col">Subject</th>
+          <th scope="col">Teacher</th>
+          <th scope="col">Classroom</th>
+          <th scope="col">Type</th>
+          {% if actions %}<th scope="col" class="actions"><span class="visually-hidden">Actions</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in rows %}
+          <tr{% if l.status == 'cancelled' %} class="cancelled"{% endif %}>
+            <td class="nowrap">{{ l.lesson_date.strftime('%a %d.%m.%Y') }}</td>
+            <td class="nowrap">{{ '%02d:00' % l.slot }}–{{ '%02d:00' % (l.slot + 1) }}</td>
+            <td class="cell-strong">{{ l.subject }}</td>
+            <td>{{ l.teacher }}</td>
+            <td>{{ l.classroom }}</td>
+            <td>
+              <span class="tag {{ 'tag-info' if l.is_public else 'tag-neutral' }}">{{ 'Public' if l.is_public else 'Private' }}</span>
+              {% if l.is_owner %}<span class="tag tag-neutral">Opened by you</span>{% endif %}
+            </td>
+            {% if actions %}
+              <td class="actions">
+                {% if not l.can_cancel %}
+                  <span class="cell-muted">Less than 24 hours left, no changes possible</span>
+                {% elif l.is_owner %}
+                  <details class="confirm">
+                    <summary><span class="when-closed">Cancel lesson<span class="visually-hidden"> {{ l.subject }} on {{ l.lesson_date.strftime('%a %d.%m.%Y') }}</span>…</span><span class="when-open">Keep this lesson</span></summary>
+                    <div class="confirm-panel">
+                      <p>This cancels the lesson for you{% if l.is_public %} and for every student who joined{% endif %}. It cannot be undone.</p>
+                      <form method="post" action="{{ url_for('student.cancel', lesson_id=l.lesson_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="button-danger button-small">Yes, cancel lesson</button>
+                      </form>
+                    </div>
+                  </details>
+                {% else %}
+                  <details class="confirm">
+                    <summary><span class="when-closed">Leave lesson<span class="visually-hidden"> {{ l.subject }} on {{ l.lesson_date.strftime('%a %d.%m.%Y') }}</span>…</span><span class="when-open">Stay in this lesson</span></summary>
+                    <div class="confirm-panel">
+                      <p>You will be removed from this lesson. While seats are free you can join it again from Book a Lesson.</p>
+                      <form method="post" action="{{ url_for('student.leave', lesson_id=l.lesson_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="button-danger button-small">Yes, leave lesson</button>
+                      </form>
+                    </div>
+                  </details>
+                {% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endmacro %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>My Lessons</h1>
+    </div>
+    <div class="page-header-actions">
+      {% if paid %}
+        <a class="button" href="{{ url_for('student.book') }}">Book a Lesson</a>
+      {% else %}
+        <a class="button" href="{{ url_for('student.payment') }}">Pay registration fee</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if not paid %}
+    <p class="flash info">You have not paid the registration fee yet.
+      <a href="{{ url_for('student.payment') }}">Pay the registration fee</a> to book or join lessons.</p>
+  {% endif %}
+
+  <section class="section">
+    <h2>Upcoming ({{ upcoming|length }})</h2>
+    {% if upcoming %}
+      {{ lesson_table(upcoming, 'Upcoming lessons', actions=true) }}
+    {% elif not paid %}
+      <p class="empty-state">No upcoming lessons yet. Pay the registration fee above to book or join lessons.</p>
+    {% else %}
+      <p class="empty-state">No upcoming lessons. Use Book a Lesson to find a free time.</p>
+    {% endif %}
+  </section>
+
+  <section class="section section-quiet">
+    <h2>Past ({{ past|length }})</h2>
+    {% if past %}
+      {{ lesson_table(past, 'Past lessons') }}
+    {% else %}
+      <p class="empty-state">No past lessons.</p>
+    {% endif %}
+  </section>
+
+  <section class="section section-quiet">
+    <h2>Cancelled ({{ cancelled|length }})</h2>
+    {% if cancelled %}
+      {{ lesson_table(cancelled, 'Cancelled lessons') }}
+    {% else %}
+      <p class="empty-state">No cancelled lessons.</p>
+    {% endif %}
+  </section>
+{% endblock %}

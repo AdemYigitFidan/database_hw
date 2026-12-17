@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Teachers{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Teachers</h1>
+    </div>
+    <div class="page-header-actions">
+      <a class="button" href="{{ url_for('admin.teacher_new') }}">Add teacher</a>
+    </div>
+  </div>
+
+  {% if not teachers %}
+    <p class="empty-state">No teachers yet. Use Add teacher to create the first one.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Teachers</caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Hired on</th>
+            <th scope="col">Subjects</th>
+            <th scope="col" class="num">Lessons</th>
+            <th scope="col" class="actions"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in teachers %}
+            <tr>
+              <td class="cell-strong">{{ t.full_name }}</td>
+              <td class="cell-muted">{{ t.email }}</td>
+              <td class="nowrap{% if not t.phone %} cell-muted{% endif %}">{{ t.phone or '—' }}</td>
+              <td class="nowrap">{{ t.hired_on.strftime('%a %d.%m.%Y') }}</td>
+              <td>{{ t.subjects or '—' }}</td>
+              <td class="num">{{ t.lesson_count }}</td>
+              <td class="actions">
+                <div class="action-group">
+                  <a href="{{ url_for('admin.teacher_edit', teacher_id=t.teacher_id) }}">Edit<span class="visually-hidden"> {{ t.full_name }}</span></a>
+                  {% if t.lesson_count %}<span class="cell-muted">Has lessons</span>{% else %}
+                    <details class="confirm">
+                      <summary><span class="when-closed">Delete teacher<span class="visually-hidden"> {{ t.full_name }}</span>…</span><span class="when-open">Keep teacher</span></summary>
+                      <div class="confirm-panel">
+                        <p>This deletes {{ t.full_name }} and their login account. It cannot be undone.</p>
+                        <form method="post" action="{{ url_for('admin.teacher_delete', teacher_id=t.teacher_id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button class="button-danger button-small">Yes, delete teacher</button>
+                        </form>
+                      </div>
+                    </details>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+  <p class="note">A teacher who has lessons cannot be deleted.</p>
+{% endblock %}

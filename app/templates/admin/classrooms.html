@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Classrooms{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Classrooms</h1>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2>Add a classroom</h2>
+    <form method="post" class="add-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="field">
+        <span class="field-label">Name</span>
+        <input name="name" maxlength="30" required>
+      </label>
+      <label class="field field-narrow">
+        <span class="field-label">Capacity (seats)</span>
+        <input type="number" name="capacity" min="1" required>
+      </label>
+      <button>Add classroom</button>
+    </form>
+  </section>
+
+  {% if not classrooms %}
+    <p class="empty-state">No classrooms yet.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Classrooms</caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col" class="num">Capacity</th>
+            <th scope="col" class="num">Upcoming lessons</th>
+            <th scope="col" class="actions"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in classrooms %}
+            <tr>
+              <td class="cell-strong">{{ c.name }}</td>
+              <td class="num">{{ c.capacity }}</td>
+              <td class="num">{{ c.upcoming_lessons }}</td>
+              <td class="actions">
+                <div class="action-group">
+                  <a href="{{ url_for('admin.classroom_edit', classroom_id=c.classroom_id) }}">Edit<span class="visually-hidden"> {{ c.name }}</span></a>
+                  {% if c.upcoming_lessons %}<span class="cell-muted">Has upcoming lessons</span>{% else %}
+                    <details class="confirm">
+                      <summary><span class="when-closed">Delete classroom<span class="visually-hidden"> {{ c.name }}</span>…</span><span class="when-open">Keep classroom</span></summary>
+                      <div class="confirm-panel">
+                        <p>This deletes {{ c.name }}. It cannot be undone. A classroom that had lessons in the past cannot be deleted either; you will see a message if so.</p>
+                        <form method="post" action="{{ url_for('admin.classroom_delete', classroom_id=c.classroom_id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button class="button-danger button-small">Yes, delete classroom</button>
+                        </form>
+                      </div>
+                    </details>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+  <p class="note">A classroom that has lessons cannot be deleted. The capacity cannot go below the
+    participant count of an upcoming lesson in that classroom.</p>
+{% endblock %}

@@ -1,0 +1,10 @@
+# local settings and environments (the repo is public)
+.env
+.venv/
+__pycache__/
+*.pyc
+.claude/
+
+# team planning material and course documents stay out of the repo
+plan/
+/*.pdf

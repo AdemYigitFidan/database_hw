@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Confirm Booking{% endblock %}
+{% block content %}
+  <p class="back-link"><a href="{{ url_for('student.book', subject_id=subject_id, date=day.isoformat()) }}">Choose another time</a></p>
+
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Confirm Booking</h1>
+      <p class="page-lede">Check the details. Nothing is booked until you press Confirm Booking.</p>
+    </div>
+  </div>
+
+  <dl class="summary-list">
+    <div class="summary-row"><dt>Subject</dt><dd>{{ names.subject }}</dd></div>
+    <div class="summary-row"><dt>Teacher</dt><dd>{{ names.teacher }}</dd></div>
+    <div class="summary-row"><dt>Date</dt><dd>{{ day.strftime('%A, %d.%m.%Y') }}</dd></div>
+    <div class="summary-row"><dt>Time</dt><dd>{{ '%02d:00' % slot }}–{{ '%02d:00' % (slot + 1) }}</dd></div>
+  </dl>
+
+  {% if classrooms %}
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="teacher_id" value="{{ teacher_id }}">
+      <input type="hidden" name="subject_id" value="{{ subject_id }}">
+      <input type="hidden" name="lesson_date" value="{{ day.isoformat() }}">
+      <input type="hidden" name="slot" value="{{ slot }}">
+      <label class="field">
+        <span class="field-label">Classroom</span>
+        <span class="field-hint">“Any classroom” lets the system pick a free one for you.</span>
+        <select name="classroom_id">
+          <option value="">Any classroom</option>
+          {% for c in classrooms %}
+            <option value="{{ c.classroom_id }}">{{ c.name }} (capacity {{ c.capacity }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="is_public">
+        <span>Make it public<span class="field-hint">Other students can join while seats are free. You stay the owner: if you cancel, it is cancelled for everyone who joined.</span></span>
+      </label>
+      <div class="form-actions">
+        <button>Confirm Booking</button>
+        <a href="{{ url_for('student.book', subject_id=subject_id, date=day.isoformat()) }}">Choose another time</a>
+      </div>
+    </form>
+  {% else %}
+    <p class="flash error">No classroom is free at this time. Choose another time.</p>
+    <p><a class="button button-secondary" href="{{ url_for('student.book', subject_id=subject_id, date=day.isoformat()) }}">Choose another time</a></p>
+  {% endif %}
+{% endblock %}

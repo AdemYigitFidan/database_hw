@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit teacher' if teacher else 'Add teacher' }}{% endblock %}
+{% block content %}
+  <p class="back-link"><a href="{{ url_for('admin.teachers') }}">Back to Teachers</a></p>
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>{{ 'Edit teacher' if teacher else 'Add teacher' }}</h1>
+    </div>
+  </div>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">
+      <span class="field-label">Full name</span>
+      <input name="full_name" value="{{ form.full_name or '' }}" maxlength="100" required>
+    </label>
+    <label class="field">
+      <span class="field-label">Email</span>
+      <input type="email" name="email" value="{{ form.email or '' }}" maxlength="120" required>
+    </label>
+    {% if teacher %}
+      <label class="field">
+        <span class="field-label">New password</span>
+        <span class="field-hint">Leave empty to keep the current one.</span>
+        <input type="password" name="password" minlength="8">
+      </label>
+    {% else %}
+      <label class="field">
+        <span class="field-label">Temporary password</span>
+        <span class="field-hint">At least 8 characters. Give it to the teacher; they can use it to log in.</span>
+        <input type="password" name="password" minlength="8" required>
+      </label>
+    {% endif %}
+    <label class="field">
+      <span class="field-label">Phone</span>
+      <span class="field-hint">Optional.</span>
+      <input name="phone" value="{{ form.phone or '' }}" maxlength="20">
+    </label>
+    <label class="field">
+      <span class="field-label">Hired on</span>
+      <span class="field-hint">{{ "Leave empty to keep the current date." if teacher else "Leave empty to use today's date." }}</span>
+      <input type="date" name="hired_on" value="{{ form.hired_on or '' }}">
+    </label>
+
+    <fieldset>
+      <legend>Subjects this teacher gives</legend>
+      <div class="check-grid">
+        {% for s in subjects %}
+          {% set locked = teacher and s.assigned and s.lessons > 0 %}
+          <label class="check{% if locked %} is-locked{% endif %}">
+            <input type="checkbox" name="subject_ids" value="{{ s.subject_id }}"
+                   {% if s.subject_id in chosen or locked %}checked{% endif %}
+                   {% if locked %}disabled{% endif %}>
+            <span>
+              {{ s.name }}
+              {% if teacher and s.lessons %}<span class="field-hint">({{ s.lessons }} lessons{% if locked %}, cannot be removed{% endif %})</span>{% endif %}
+            </span>
+          </label>
+        {% endfor %}
+      </div>
+      {# a disabled checkbox is not sent with the form, so send its value here #}
+      {% for s in subjects %}
+        {% if teacher and s.assigned and s.lessons > 0 %}
+          <input type="hidden" name="subject_ids" value="{{ s.subject_id }}">
+        {% endif %}
+      {% endfor %}
+    </fieldset>
+
+    <div class="form-actions">
+      <button>{{ 'Save changes' if teacher else 'Add teacher' }}</button>
+      <a href="{{ url_for('admin.teachers') }}">Back without saving</a>
+    </div>
+  </form>
+{% endblock %}

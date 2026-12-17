@@ -1,0 +1,41 @@
+BEGIN
+CREATE TABLE
+INSERT 0 1000
+INSERT 0 11
+INSERT 0 6
+INSERT 0 236
+INSERT 0 15
+INSERT 0 220
+INSERT 0 189
+INSERT 0 25
+INSERT 0 900
+UPDATE 56
+UPDATE 300
+UPDATE 64
+INSERT 0 900
+INSERT 0 692
+UPDATE 56
+DROP TABLE
+COMMIT
+ANALYZE
+        tablo        | satir_sayisi 
+---------------------+--------------
+ users               |          236
+ students            |          220
+ teachers            |           15
+ subjects            |           11
+ teacher_subjects    |           25
+ classrooms          |            6
+ lessons             |          900
+ lesson_participants |         1592
+ payments            |          189
+(9 rows)
+
+                 kontrol                  | ihlal_sayisi 
+------------------------------------------+--------------
+ Aynı saatte iki aktif dersi olan öğrenci |            0
+ Kapasitesini aşan aktif ders             |            0
+ Ödeme yapmadan derse giren öğrenci       |            0
+ Pazar günü yapılan ders                  |            0
+(4 rows)
+

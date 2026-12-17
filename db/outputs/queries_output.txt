@@ -1,0 +1,162 @@
+   brans   |   ogretmen    | ders_sayisi | brans_ici_sira 
+-----------+---------------+-------------+----------------
+ Biyoloji  | Fatma Şahin   |          34 |              1
+ Biyoloji  | Merve Aslan   |          34 |              1
+ Coğrafya  | Emre Öztürk   |          34 |              1
+ Edebiyat  | Selin Özdemir |          34 |              1
+ Edebiyat  | Zeynep Yıldız |          32 |              2
+ Fizik     | Can Doğan     |          34 |              1
+ Fizik     | Mehmet Kaya   |          34 |              1
+ Geometri  | Selin Özdemir |          35 |              1
+ İngilizce | Zeynep Yıldız |          34 |              1
+ İngilizce | Burak Özkan   |          33 |              2
+ Kimya     | Ayşe Kılıç    |          35 |              1
+ Kimya     | Ece Demir     |          33 |              2
+ Kimya     | Selin Özdemir |          32 |              3
+ Matematik | Oğuz Çelik    |          35 |              1
+ Matematik | Ahmet Arslan  |          34 |              2
+ Matematik | Deniz Yılmaz  |          34 |              2
+ Matematik | Elif Çetin    |          34 |              2
+ Tarih     | Merve Aslan   |          35 |              1
+ Tarih     | Fatma Şahin   |          34 |              2
+ Tarih     | Mustafa Koç   |          33 |              3
+ Türkçe    | Can Doğan     |          35 |              1
+ Türkçe    | Oğuz Çelik    |          34 |              2
+ Türkçe    | Mehmet Kaya   |          33 |              3
+(23 rows)
+
+    gun     | gunluk_ders | kumulatif_ders | tum_gunlerin_ortalamasi | ortalamanin_ustunde | onceki_gune_gore_fark 
+------------+-------------+----------------+-------------------------+---------------------+-----------------------
+ 2026-12-19 |          12 |            843 |                      10 | t                   |                     0
+ 2026-12-18 |          12 |            831 |                      10 | t                   |                     0
+ 2026-12-17 |          12 |            819 |                      10 | t                   |                     0
+ 2026-12-16 |          12 |            807 |                      10 | t                   |                     0
+ 2026-12-15 |          12 |            795 |                      10 | t                   |                     8
+ 2026-12-14 |           4 |            783 |                      10 | f                   |                    -4
+ 2026-12-12 |           8 |            779 |                      10 | f                   |                    -4
+ 2026-12-11 |          12 |            771 |                      10 | t                   |                     0
+ 2026-12-10 |          12 |            759 |                      10 | t                   |                     1
+ 2026-12-09 |          11 |            747 |                      10 | t                   |                     0
+ 2026-12-08 |          11 |            736 |                      10 | t                   |                     3
+ 2026-12-07 |           8 |            725 |                      10 | f                   |                     5
+ 2026-12-05 |           3 |            717 |                      10 | f                   |                    -9
+ 2026-12-04 |          12 |            714 |                      10 | t                   |                     1
+ 2026-12-03 |          11 |            702 |                      10 | t                   |                     0
+ 2026-12-02 |          11 |            691 |                      10 | t                   |                     0
+ 2026-12-01 |          11 |            680 |                      10 | t                   |                     0
+ 2026-11-30 |          11 |            669 |                      10 | t                   |                     7
+ 2026-11-28 |           4 |            658 |                      10 | f                   |                    -3
+ 2026-11-27 |           7 |            654 |                      10 | f                   |                    -4
+ 2026-11-26 |          11 |            647 |                      10 | t                   |                    -1
+ 2026-11-25 |          12 |            636 |                      10 | t                   |                     1
+ 2026-11-24 |          11 |            624 |                      10 | t                   |                     0
+ 2026-11-23 |          11 |            613 |                      10 | t                   |                     4
+ 2026-11-21 |           7 |            602 |                      10 | f                   |                     3
+ 2026-11-20 |           4 |            595 |                      10 | f                   |                    -7
+ 2026-11-19 |          11 |            591 |                      10 | t                   |                     0
+ 2026-11-18 |          11 |            580 |                      10 | t                   |                     0
+ 2026-11-17 |          11 |            569 |                      10 | t                   |                    -1
+ 2026-11-16 |          12 |            558 |                      10 | t                   |                     1
+(30 rows)
+
+      sinif       | kapasite | dolu_slot | toplam_slot | doluluk_yuzde 
+------------------+----------+-----------+-------------+---------------
+ A101             |        4 |       150 |         924 |            16
+ A102             |        4 |       139 |         924 |            15
+ B201             |        6 |       142 |         924 |            15
+ B202             |        8 |       140 |         924 |            15
+ C301             |       12 |       141 |         924 |            15
+ Konferans Salonu |       30 |       131 |         924 |            14
+(6 rows)
+
+    ogrenci    |          email          | kayit_ucreti 
+---------------+-------------------------+--------------
+ Ahmet Şimşek  | ogrenci126@dershane.com | odenmedi
+ Ayşe Kara     | ogrenci168@dershane.com | odenmedi
+ Ayşe Yıldırım | ogrenci28@dershane.com  | odenmedi
+ Burak Çetin   | ogrenci154@dershane.com | odenmedi
+ Burak Yıldız  | ogrenci14@dershane.com  | odenmedi
+ Can Aydın     | ogrenci217@dershane.com | odenmedi
+ Can Şimşek    | ogrenci77@dershane.com  | odenmedi
+ Cem Demir     | ogrenci21@dershane.com  | odenmedi
+ Cem Doğan     | ogrenci161@dershane.com | odenmedi
+ Deniz Arslan  | ogrenci196@dershane.com | odenmedi
+ Deniz Kaya    | ogrenci56@dershane.com  | odenmedi
+ Derya Özdemir | ogrenci182@dershane.com | odenmedi
+ Derya Yılmaz  | ogrenci42@dershane.com  | odenmedi
+ Ece Kurt      | ogrenci98@dershane.com  | odenmedi
+ Elif Demir    | ogrenci70@dershane.com  | odenmedi
+ Elif Doğan    | ogrenci210@dershane.com | odenmedi
+ Emre Koç      | ogrenci133@dershane.com | odenmedi
+ Fatma Aslan   | ogrenci189@dershane.com | odenmedi
+ Fatma Çelik   | ogrenci49@dershane.com  | odenmedi
+ Gizem Koç     | ogrenci84@dershane.com  | odenmedi
+(20 rows)
+
+   ogretmen    | ders_sayisi | acik_ders | acik_ders_yuzdesi 
+---------------+-------------+-----------+-------------------
+ Selin Özdemir |         101 |        40 |                39
+ Merve Aslan   |          69 |        21 |                30
+ Can Doğan     |          69 |        22 |                31
+ Oğuz Çelik    |          69 |        24 |                34
+ Fatma Şahin   |          68 |        22 |                32
+ Mehmet Kaya   |          67 |        22 |                32
+ Elif Çetin    |          66 |        23 |                34
+ Zeynep Yıldız |          66 |        23 |                34
+ Emre Öztürk   |          66 |        21 |                31
+(9 rows)
+
+   tarih    | saat  |   brans   | sinif | kapasite | katilimci | doluluk_yuzde 
+------------+-------+-----------+-------+----------+-----------+---------------
+ 2026-12-17 | 14:00 | Türkçe    | B202  |        8 |         7 |            87
+ 2026-12-16 | 11:00 | Fizik     | B202  |        8 |         7 |            87
+ 2026-12-08 | 10:00 | Edebiyat  | B202  |        8 |         7 |            87
+ 2026-11-30 | 9:00  | Edebiyat  | B202  |        8 |         7 |            87
+ 2026-11-20 | 19:00 | Tarih     | B202  |        8 |         7 |            87
+ 2026-11-14 | 10:00 | Tarih     | B202  |        8 |         7 |            87
+ 2026-11-12 | 18:00 | Biyoloji  | B202  |        8 |         7 |            87
+ 2026-11-06 | 9:00  | Coğrafya  | B202  |        8 |         7 |            87
+ 2026-11-04 | 17:00 | Matematik | B202  |        8 |         7 |            87
+ 2026-10-28 | 19:00 | Türkçe    | B202  |        8 |         7 |            87
+ 2026-10-27 | 16:00 | Fizik     | B202  |        8 |         7 |            87
+ 2026-10-20 | 18:00 | Fizik     | B202  |        8 |         7 |            87
+ 2026-10-10 | 14:00 | Türkçe    | B202  |        8 |         7 |            87
+ 2026-10-03 | 16:00 | Edebiyat  | B202  |        8 |         7 |            87
+ 2026-10-02 | 13:00 | Kimya     | B202  |        8 |         7 |            87
+(15 rows)
+
+ hafta_basi | toplam_ders | iptal | iptal_yuzdesi | onceki_haftaya_gore_fark 
+------------+-------------+-------+---------------+--------------------------
+ 2026-12-07 |          44 |     2 |             4 |                      -20
+ 2026-11-30 |          64 |     5 |             7 |                        4
+ 2026-11-23 |          60 |     4 |             6 |                        0
+ 2026-11-16 |          60 |     4 |             6 |                        0
+ 2026-11-09 |          60 |     5 |             8 |                        0
+ 2026-11-02 |          60 |     4 |             6 |                        0
+ 2026-10-26 |          60 |     4 |             6 |                        0
+ 2026-10-19 |          60 |     5 |             8 |                        0
+ 2026-10-12 |          60 |     4 |             6 |                        0
+ 2026-10-05 |          60 |     4 |             6 |                       -4
+ 2026-09-28 |          64 |     5 |             7 |                      -16
+ 2026-09-21 |          80 |     5 |             6 |                       -4
+(12 rows)
+
+    ogrenci     | ilk_ders_tarihi | saat  |   brans   
+----------------+-----------------+-------+-----------
+ Ahmet Çelik    | 2026-09-14      | 19:00 | İngilizce
+ Ahmet Doğan    | 2026-09-14      | 9:00  | Kimya
+ Deniz Öztürk   | 2026-09-14      | 9:00  | Biyoloji
+ Emre Çetin     | 2026-09-14      | 9:00  | Biyoloji
+ Fatma Kurt     | 2026-09-14      | 19:00 | İngilizce
+ Fatma Özkan    | 2026-09-14      | 9:00  | Kimya
+ Gizem Özkan    | 2026-09-14      | 19:00 | İngilizce
+ Hakan Çelik    | 2026-09-14      | 9:00  | Türkçe
+ Hakan Yılmaz   | 2026-09-14      | 19:00 | Matematik
+ Kaan Şimşek    | 2026-09-14      | 19:00 | Kimya
+ Mehmet Özdemir | 2026-09-14      | 9:00  | Biyoloji
+ Merve Özdemir  | 2026-09-14      | 19:00 | Türkçe
+ Selin Koç      | 2026-09-14      | 9:00  | Biyoloji
+ Ahmet Yıldız   | 2026-09-15      | 9:00  | Matematik
+ Burak Kılıç    | 2026-09-15      | 10:00 | Coğrafya
+(15 rows)
+

@@ -1,0 +1,160 @@
+                              test                              
+----------------------------------------------------------------
+ T1 hoca vermediği branştan ders  -> fk_lessons_teacher_subject
+(1 row)
+
+psql:tests/constraints.sql:15: ERROR:  insert or update on table "lessons" violates foreign key constraint "fk_lessons_teacher_subject"
+DETAIL:  Key (teacher_id, subject_id)=(1, 10) is not present in table "teacher_subjects".
+                                  test                                  
+------------------------------------------------------------------------
+ T2 aynı hoca, aynı gün ve saatte ikinci aktif ders  -> uq_teacher_slot
+(1 row)
+
+psql:tests/constraints.sql:20: ERROR:  duplicate key value violates unique constraint "uq_teacher_slot"
+DETAIL:  Key (teacher_id, lesson_date, slot)=(5, 2026-09-14, 9) already exists.
+                                   test                                    
+---------------------------------------------------------------------------
+ T3 aynı sınıf, aynı gün ve saatte ikinci aktif ders  -> uq_classroom_slot
+(1 row)
+
+psql:tests/constraints.sql:31: ERROR:  duplicate key value violates unique constraint "uq_classroom_slot"
+DETAIL:  Key (classroom_id, lesson_date, slot)=(2, 2026-09-14, 9) already exists.
+                               test                               
+------------------------------------------------------------------
+ T4 Pazar günü ders (2027-03-07 Pazar)  -> chk_lessons_not_sunday
+(1 row)
+
+psql:tests/constraints.sql:35: ERROR:  new row for relation "lessons" violates check constraint "chk_lessons_not_sunday"
+DETAIL:  Failing row contains (904, 1, 1, 1, 1, 2027-03-07, 10, active, f, 2026-12-10 00:19:05.119674, null).
+                       test                       
+--------------------------------------------------
+ T5 slot 20 (son ders 19:00)  -> chk_lessons_slot
+(1 row)
+
+psql:tests/constraints.sql:39: ERROR:  new row for relation "lessons" violates check constraint "chk_lessons_slot"
+DETAIL:  Failing row contains (905, 1, 1, 1, 1, 2027-03-01, 20, active, f, 2026-12-10 00:19:05.119819, null).
+                test                
+------------------------------------
+ T6 geçersiz rol  -> chk_users_role
+(1 row)
+
+psql:tests/constraints.sql:42: ERROR:  new row for relation "users" violates check constraint "chk_users_role"
+DETAIL:  Failing row contains (237, test@dershane.com, x, Test, admin, 2026-12-10 00:19:05.119942).
+                               test                               
+------------------------------------------------------------------
+ T7 geçersiz ders durumu  -> chk_lessons_status / chk_cancel_time
+(1 row)
+
+psql:tests/constraints.sql:45: ERROR:  new row for relation "lessons" violates check constraint "chk_cancel_time"
+DETAIL:  Failing row contains (1, 5, 5, 2, 23, 2026-09-14, 9, done, f, 2026-09-11 00:00:00, null).
+                       test                        
+---------------------------------------------------
+ T8 iptal zamanı olmadan iptal  -> chk_cancel_time
+(1 row)
+
+psql:tests/constraints.sql:49: ERROR:  new row for relation "lessons" violates check constraint "chk_cancel_time"
+DETAIL:  Failing row contains (1, 5, 5, 2, 23, 2026-09-14, 9, cancelled, f, 2026-09-11 00:00:00, null).
+                test                
+------------------------------------
+ T9 aynı e-posta  -> uq_users_email
+(1 row)
+
+psql:tests/constraints.sql:52: ERROR:  duplicate key value violates unique constraint "uq_users_email"
+DETAIL:  Key (email)=(mudur@dershane.com) already exists.
+                  test                   
+-----------------------------------------
+ T10 aynı branş adı  -> uq_subjects_name
+(1 row)
+
+psql:tests/constraints.sql:55: ERROR:  duplicate key value violates unique constraint "uq_subjects_name"
+DETAIL:  Key (name)=(Matematik) already exists.
+                          test                           
+---------------------------------------------------------
+ T11 aynı öğrenciye ikinci ödeme  -> uq_payments_student
+(1 row)
+
+psql:tests/constraints.sql:58: ERROR:  duplicate key value violates unique constraint "uq_payments_student"
+DETAIL:  Key (student_id)=(1) already exists.
+                              test                               
+-----------------------------------------------------------------
+ T12 ödeme tutarı 0 (öğrenci 7 ödememiş)  -> chk_payments_amount
+(1 row)
+
+psql:tests/constraints.sql:61: ERROR:  new row for relation "payments" violates check constraint "chk_payments_amount"
+DETAIL:  Failing row contains (191, 7, 0.00).
+                              test                              
+----------------------------------------------------------------
+ T13 dersi olan öğretmeni silmek  -> fk_lessons_teacher_subject
+(1 row)
+
+psql:tests/constraints.sql:64: ERROR:  update or delete on table "teacher_subjects" violates foreign key constraint "fk_lessons_teacher_subject" on table "lessons"
+DETAIL:  Key (teacher_id, subject_id)=(1, 1) is still referenced from table "lessons".
+                         test                          
+-------------------------------------------------------
+ T14 dersi olan sınıfı silmek  -> fk_lessons_classroom
+(1 row)
+
+psql:tests/constraints.sql:67: ERROR:  update or delete on table "classrooms" violates foreign key constraint "fk_lessons_classroom" on table "lessons"
+DETAIL:  Key (classroom_id)=(1) is still referenced from table "lessons".
+                            test                             
+-------------------------------------------------------------
+ T15 dersi olan branşı silmek  -> fk_lessons_teacher_subject
+(1 row)
+
+psql:tests/constraints.sql:70: ERROR:  update or delete on table "teacher_subjects" violates foreign key constraint "fk_lessons_teacher_subject" on table "lessons"
+DETAIL:  Key (teacher_id, subject_id)=(2, 2) is still referenced from table "lessons".
+              test               
+---------------------------------
+ T16 kapasite 0  -> chk_capacity
+(1 row)
+
+psql:tests/constraints.sql:73: ERROR:  new row for relation "classrooms" violates check constraint "chk_capacity"
+DETAIL:  Failing row contains (1, A101, 0).
+                  test                   
+-----------------------------------------
+ T17 sınıf düzeyi 13  -> chk_grade_level
+(1 row)
+
+psql:tests/constraints.sql:76: ERROR:  new row for relation "students" violates check constraint "chk_grade_level"
+DETAIL:  Failing row contains (1, 17, 05420987639, 13).
+                                    test                                     
+-----------------------------------------------------------------------------
+ T18 öğretmen, dersi olan bir branşı bırakmak  -> fk_lessons_teacher_subject
+(1 row)
+
+psql:tests/constraints.sql:80: ERROR:  update or delete on table "teacher_subjects" violates foreign key constraint "fk_lessons_teacher_subject" on table "lessons"
+DETAIL:  Key (teacher_id, subject_id)=(5, 5) is still referenced from table "lessons".
+                                  test                                  
+------------------------------------------------------------------------
+ T19 iptal edilen ders saati boşaltır (BAŞARILI olmalı, sonra ROLLBACK)
+(1 row)
+
+BEGIN
+UPDATE 1
+INSERT 0 1
+  test  | ayni_saatte_aktif_ders 
+--------+------------------------
+ T19 OK |                      1
+(1 row)
+
+ROLLBACK
+                                               test                                                
+---------------------------------------------------------------------------------------------------
+ T20 dersi olmayan branş silinir ve öğretmen listelerinden çıkar (BAŞARILI olmalı, sonra ROLLBACK)
+(1 row)
+
+BEGIN
+INSERT 0 1
+INSERT 0 2
+        an         | astronomi_baglantisi 
+-------------------+----------------------
+ T20 silmeden önce |                    2
+(1 row)
+
+DELETE 1
+  test  | kalan_baglanti 
+--------+----------------
+ T20 OK |              0
+(1 row)
+
+ROLLBACK

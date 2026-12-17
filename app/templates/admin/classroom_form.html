@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Edit classroom{% endblock %}
+{% block content %}
+  <p class="back-link"><a href="{{ url_for('admin.classrooms') }}">Back to Classrooms</a></p>
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Edit classroom</h1>
+    </div>
+  </div>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">
+      <span class="field-label">Name</span>
+      <input name="name" value="{{ form.name or '' }}" maxlength="30" required>
+    </label>
+    <label class="field">
+      <span class="field-label">Capacity (seats)</span>
+      <span class="field-hint">Cannot go below the number of students in an upcoming lesson here.</span>
+      <input type="number" name="capacity" value="{{ form.capacity or '' }}" min="1" required>
+    </label>
+    <div class="form-actions">
+      <button>Save changes</button>
+      <a href="{{ url_for('admin.classrooms') }}">Back without saving</a>
+    </div>
+  </form>
+{% endblock %}

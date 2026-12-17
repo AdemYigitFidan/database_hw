@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My Subjects{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>My Subjects</h1>
+      <p class="page-lede">Students can book you for these subjects.</p>
+    </div>
+  </div>
+
+  {% if mine %}
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Subjects you teach</caption>
+        <thead>
+          <tr>
+            <th scope="col">Subject</th>
+            <th scope="col" class="num">Lessons</th>
+            <th scope="col" class="actions"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in mine %}
+            <tr>
+              <td class="cell-strong">{{ s.name }}</td>
+              <td class="num">{{ s.lessons }}</td>
+              <td class="actions">
+                {% if s.lessons %}<span class="cell-muted">Has lessons, cannot be dropped</span>{% else %}<a class="button button-danger-outline button-small" href="{{ url_for('teacher.drop_subject', subject_id=s.subject_id) }}">Drop<span class="visually-hidden"> {{ s.name }}</span>…</a>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-state">You have no subjects yet. Add one below.</p>
+  {% endif %}
+
+  <section class="section">
+    <h2>Add a subject</h2>
+    {% if others %}
+      <form method="post" class="add-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="existing">
+        <label class="field">
+          <span class="field-label">Choose from the list</span>
+          <select name="subject_id" required>
+            <option value="">Choose a subject</option>
+            {% for s in others %}<option value="{{ s.subject_id }}">{{ s.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <button>Add to my subjects</button>
+      </form>
+    {% endif %}
+    <form method="post" class="add-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="new">
+      <label class="field">
+        <span class="field-label">{% if others %}Or create a subject that is not on the list{% else %}New subject{% endif %}</span>
+        <input name="name" maxlength="60" required>
+      </label>
+      <button{% if others %} class="button-secondary"{% endif %}>Create and add</button>
+    </form>
+  </section>
+{% endblock %}

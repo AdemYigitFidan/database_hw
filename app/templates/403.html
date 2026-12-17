@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+  <div class="error-page">
+    <p class="error-code">Error 403</p>
+    <h1>Access denied</h1>
+    <p>Your role cannot open this page.</p>
+    <p><a class="button" href="{{ url_for('auth.index') }}">Go to your home page</a></p>
+  </div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Drop {{ subject.name }}{% endblock %}
+{% block content %}
+  <p class="back-link"><a href="{{ url_for('teacher.subjects') }}">Back to My Subjects</a></p>
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Drop {{ subject.name }}?</h1>
+    </div>
+  </div>
+  {% if counts.lessons %}
+    <p class="flash error">You cannot drop {{ subject.name }}: you have {{ counts.lessons }} lessons in it
+      ({{ counts.upcoming }} upcoming). A subject with lessons stays in your list.</p>
+    <p><a class="button button-secondary" href="{{ url_for('teacher.subjects') }}">Back to My Subjects</a></p>
+  {% else %}
+    <p>You have no lessons in {{ subject.name }}. Students will no longer be able to book it with you. You can add it again later.</p>
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-actions">
+        <button class="button-danger">Yes, drop {{ subject.name }}</button>
+        <a href="{{ url_for('teacher.subjects') }}">Back to My Subjects</a>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}

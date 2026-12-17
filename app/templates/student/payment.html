@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Registration Fee{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Registration Fee</h1>
+      {% if paid %}
+        <p class="page-lede">You have paid the registration fee. You can book and join lessons.</p>
+      {% else %}
+        <p class="page-lede">A one-time fee. You pay it once, before your first booking.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if paid %}
+    <div class="receipt">
+      <h2>Receipt</h2>
+      <dl class="summary-list">
+        <div class="summary-row"><dt>Registration fee</dt><dd>{{ '%.0f' % paid.amount }} TL</dd></div>
+        <div class="summary-row"><dt>Status</dt><dd>Paid (simulation)</dd></div>
+      </dl>
+    </div>
+    <div class="form-actions">
+      <a class="button" href="{{ url_for('student.book') }}">Book a Lesson</a>
+      <a class="button button-secondary" href="{{ url_for('student.lessons') }}">My Lessons</a>
+    </div>
+  {% else %}
+    <div class="fee panel">
+      <dl class="summary-list">
+        <div class="summary-row"><dt>Registration fee, paid once</dt><dd>{{ fee }} TL</dd></div>
+      </dl>
+      <p class="fee-note">This is a simulation. No card details are asked and no money is taken.</p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button>Pay {{ fee }} TL</button>
+      </form>
+    </div>
+    <p><a href="{{ url_for('student.lessons') }}">Pay later</a>. You can look around, but booking and joining lessons need the fee.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,250 @@
+/* area-student: auth layout, slot grid, fee and receipt. Tokens only. */
+
+/* Auth layout (Option 2 full-bleed split-screen with building photo) */
+.auth-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+.auth-main {
+  padding: var(--space-6) var(--gutter) var(--space-8);
+  max-width: 34rem;
+}
+.auth-main h1 {
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: var(--rule-register);
+}
+.auth-main .page-lede {
+  font-size: var(--text-base);
+  margin-top: 0;
+  margin-bottom: var(--space-5);
+}
+.auth-main .field { margin-bottom: var(--space-4); }
+.auth-main .form > button,
+.auth-main .form .form-actions button {
+  width: 100%;
+  justify-content: center;
+}
+.auth-main .form .form-actions { margin-top: var(--space-4); }
+.auth-media { border-top: var(--rule); }
+.auth-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.auth-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center 50%;
+}
+.auth-caption {
+  background: var(--color-footer-bg);
+  color: var(--color-footer-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  padding: var(--space-3) var(--gutter);
+  border-top: 1px solid var(--color-footer-border);
+}
+.auth-switch {
+  font-size: var(--text-table);
+  margin-top: var(--space-4);
+  margin-bottom: 0;
+}
+.demo-login {
+  margin-top: var(--space-6);
+  margin-bottom: 0;
+  padding: var(--space-3);
+}
+.demo-login h2 {
+  font-size: var(--text-h3);
+  margin-bottom: var(--space-1);
+}
+.demo-login .note {
+  font-size: var(--text-sm);
+  margin-top: 0;
+  margin-bottom: var(--space-3);
+}
+.role-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.role-grid form { margin: 0; }
+button.role-button {
+  width: 100%;
+  height: auto;
+  min-height: 3.25rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-input);
+  box-shadow: none;
+  text-align: left;
+}
+button.role-button:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-tint);
+}
+.role-button-name { font-weight: 600; font-size: var(--text-table); line-height: 1.25; }
+.role-button-email {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 440px) {
+  .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .auth-layout {
+    display: grid;
+    grid-template-columns: clamp(29rem, 33vw, 34rem) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .auth-main {
+    max-width: none;
+    padding: var(--space-8) clamp(var(--space-6), 2.5vw, var(--space-10)) var(--space-8) clamp(var(--gutter), 3.5vw, 3.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .auth-main h1 { font-size: clamp(var(--text-h1), 2.2vw, 2.25rem); }
+  .auth-main h1,
+  .auth-main .page-lede,
+  .auth-main .form,
+  .auth-main .auth-switch,
+  .auth-main .demo-login { max-width: 28rem; }
+  .auth-media {
+    border-top: 0;
+    border-left: var(--rule);
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .auth-figure {
+    flex: 1 0 auto;
+    height: 100%;
+  }
+  .auth-figure img {
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 30rem;
+    aspect-ratio: auto;
+  }
+  .auth-caption {
+    flex-shrink: 0;
+    padding: var(--space-3) var(--space-6);
+  }
+}
+
+/* Slot grid (the hour ruler) */
+table.slot-grid {
+  width: auto;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.slot-grid th,
+.slot-grid td { border-left: var(--rule); }
+.slot-grid th:first-child,
+.slot-grid td:first-child { border-left: 0; }
+.slot-grid thead th { vertical-align: middle; }
+.slot-grid thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--color-th-bg);
+  border-right: var(--rule);
+}
+.slot-grid th[scope="row"] {
+  position: sticky;
+  left: 0;
+  background: var(--color-surface);
+  z-index: 2;
+  white-space: nowrap;
+  font-weight: 600;
+  text-align: left;
+  border-right: var(--rule);
+  border-bottom: var(--rule);
+  padding: var(--space-2) var(--space-3);
+}
+.slot-grid thead th:nth-child(2),
+.slot-grid td.slot-cell:first-of-type { border-left: 0; }
+.slot-grid th.slot-hour {
+  text-align: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: var(--space-2) var(--space-1);
+  min-width: var(--slot-size);
+}
+.slot-grid td.slot-cell {
+  padding: var(--space-1);
+  text-align: center;
+  vertical-align: middle;
+}
+a.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--slot-size);
+  min-width: 3.5rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  color: var(--color-accent);
+  background: var(--color-surface);
+  font-weight: 600;
+  font-size: var(--text-table);
+  text-decoration: none;
+}
+a.slot:hover { background: var(--color-accent-tint); }
+a.slot:focus-visible {
+  background: var(--color-focus-bg);
+  color: var(--color-text);
+}
+td.slot-cell.is-busy::before {
+  content: "–" / "";
+  color: var(--color-rule);
+}
+
+/* Fee and receipt */
+.fee,
+.receipt { max-width: var(--form-max); }
+.fee .summary-row,
+.receipt .summary-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  border-bottom: 0;
+}
+.fee dt,
+.receipt dt {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+}
+.fee dt::after,
+.receipt dt::after {
+  content: "";
+  flex: 1;
+  margin-left: var(--space-2);
+  border-bottom: 1px dotted var(--color-border-input);
+}
+.fee dd {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--text-h2);
+}
+.fee-note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

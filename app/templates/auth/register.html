@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block page_class %} page-auth{% endblock %}
+{% block content %}
+  <div class="auth-layout">
+    <div class="auth-main">
+      <h1>Sign up</h1>
+      <p class="page-lede">Student accounts only. Teachers are added by the principal.</p>
+      <form method="post" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="field">
+          <span class="field-label">Full name</span>
+          <input name="full_name" value="{{ form.full_name or '' }}" maxlength="100" required>
+        </label>
+        <label class="field">
+          <span class="field-label">Email</span>
+          <input type="email" name="email" value="{{ form.email or '' }}" maxlength="120" required>
+        </label>
+        <label class="field">
+          <span class="field-label">Password</span>
+          <span class="field-hint">At least 8 characters.</span>
+          <input type="password" name="password" minlength="8" required>
+        </label>
+        <div class="form-row-2">
+          <label class="field">
+            <span class="field-label">Phone</span>
+            <span class="field-hint">Optional.</span>
+            <input name="phone" value="{{ form.phone or '' }}" maxlength="20">
+          </label>
+          <label class="field">
+            <span class="field-label">Grade level</span>
+            <span class="field-hint">Grades 1 to 12.</span>
+            <select name="grade_level" required>
+              <option value="">Choose a grade</option>
+              {% for n in range(1, 13) %}
+                <option value="{{ n }}" {% if form.grade_level == n|string %}selected{% endif %}>Grade {{ n }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button>Sign up</button>
+        </div>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+    </div>
+    {% include "auth/_panel.html" %}
+  </div>
+{% endblock %}

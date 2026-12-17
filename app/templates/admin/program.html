@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Daily Schedule{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Daily Schedule</h1>
+      <p class="page-lede">{{ day.strftime('%A, %d.%m.%Y') }}{% if day.isoweekday() != 7 and rows %} · {{ rows|length }} lesson{{ 's' if rows|length != 1 }}{% endif %}</p>
+    </div>
+  </div>
+
+  <div class="day-nav">
+    <a class="button button-secondary" href="{{ url_for('admin.program', date=prev.isoformat()) }}">Previous day<span class="day-nav-date">&nbsp;({{ prev.strftime('%a %d.%m.%Y') }})</span></a>
+    <form method="get">
+      <label class="field"><span class="field-label">Go to date</span><input type="date" name="date" value="{{ day.isoformat() }}"></label>
+      <button class="button-secondary">Show day</button>
+    </form>
+    <a href="{{ url_for('admin.program') }}">Today</a>
+    <a class="button button-secondary" href="{{ url_for('admin.program', date=next.isoformat()) }}">Next day<span class="day-nav-date">&nbsp;({{ next.strftime('%a %d.%m.%Y') }})</span></a>
+  </div>
+
+  {% if day.isoweekday() == 7 %}
+    <div class="empty-state">
+      <p class="empty-state-title">Sunday</p>
+      <p>There are no lessons on Sundays.</p>
+    </div>
+  {% elif not rows %}
+    <div class="empty-state">
+      <p class="empty-state-title">No lessons on this day.</p>
+      <p>Choose another date above.</p>
+    </div>
+  {% else %}
+    <div class="table-wrap">
+      <table class="timetable">
+        <caption class="visually-hidden">Lessons on {{ day.strftime('%A, %d.%m.%Y') }}, grouped by hour</caption>
+        <thead><tr><th scope="col">Time</th><th scope="col">Subject</th><th scope="col">Teacher</th><th scope="col">Classroom</th><th scope="col" class="num">Seats taken</th><th scope="col">Students</th><th scope="col">Type</th><th scope="col">Status</th></tr></thead>
+        {% for slot, group in rows|groupby('slot') %}
+          <tbody class="hour-group">
+            {% for r in group %}
+              <tr{% if r.status == 'cancelled' %} class="cancelled"{% endif %}>
+                {% if loop.first %}<th scope="rowgroup" rowspan="{{ group|length }}" class="hour">{{ '%02d:00' % slot }}<span class="hour-end">to {{ '%02d:00' % (slot + 1) }}</span></th>{% endif %}
+                <td class="cell-strong">{{ r.subject }}</td>
+                <td class="nowrap">{{ r.teacher }}</td>
+                <td class="nowrap">{{ r.classroom }}</td>
+                <td class="num nowrap">{{ r.participant_count }} of {{ r.capacity }}</td>
+                <td class="cell-muted">{{ r.students or '—' }}</td>
+                <td><span class="tag {{ 'tag-info' if r.is_public else 'tag-neutral' }}">{{ 'Public' if r.is_public else 'Private' }}</span></td>
+                <td><span class="tag {{ 'tag-danger' if r.status == 'cancelled' else 'tag-success' }}">{{ 'Cancelled' if r.status == 'cancelled' else 'Scheduled' }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        {% endfor %}
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

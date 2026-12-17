@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Students</h1>
+      <p class="page-lede">{{ students|length }} students · {{ students|selectattr('has_paid')|list|length }} paid the registration fee</p>
+    </div>
+  </div>
+
+  {% if not students %}
+    <p class="empty-state">No students registered yet.</p>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Students</caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col" class="num">Grade</th>
+            <th scope="col">Registration fee</th>
+            <th scope="col" class="num">Upcoming lessons</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+            <tr>
+              <td class="cell-strong">{{ s.full_name }}</td>
+              <td class="cell-muted">{{ s.email }}</td>
+              <td class="num">{{ s.grade_level or '—' }}</td>
+              <td>{% if s.has_paid %}<span class="tag tag-success">Paid</span>{% else %}<span class="tag tag-warning">Not paid</span>{% endif %}</td>
+              <td class="num">{{ s.active_upcoming_lessons }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

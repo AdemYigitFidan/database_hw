@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Analytics</h1>
+      <p class="page-lede">{{ results|length }} live reports from <code>db/queries.sql</code>. Open any report below to view its chart, OLS trend forecast, table and SQL.</p>
+    </div>
+  </div>
+
+  {% set swatch_map = {
+    '#0f172a': 'swatch-ink',
+    '#2563eb': 'swatch-up',
+    '#dc2626': 'swatch-down',
+    '#0d9488': 'swatch-mid',
+  } %}
+
+  <div class="analytics-list">
+    {% for r in results %}
+      <section class="analytics-item" id="{{ r.key }}">
+        <details class="analytics-accordion">
+          <summary>
+            <span class="analytics-index">{{ loop.index }}.</span>
+            <span class="analytics-title-group">
+              <span class="analytics-title">{{ r.title }}</span>
+              <span class="analytics-sub">
+                {% if r.visual %}{{ r.visual.summary }}{% else %}queries.sql · {{ r.key }}{% endif %}
+              </span>
+            </span>
+            <span class="analytics-right">
+              {% if r.visual and r.visual.trend_tone %}
+                <span class="tag {{ 'tag-info' if r.visual.trend_tone == 'up' else 'tag-danger' }}">
+                  {{ 'OLS ↑' if r.visual.trend_tone == 'up' else 'OLS ↓' }}
+                </span>
+              {% endif %}
+              {% if not r.error %}
+                <span class="analytics-row-count">{{ r.rows|length }} rows</span>
+              {% endif %}
+              <span class="analytics-chevron" aria-hidden="true"></span>
+            </span>
+          </summary>
+
+          <div class="analytics-body">
+            <p class="query-meta">queries.sql · <code>{{ r.key }}</code> · <span lang="tr">{{ r.file_title }}</span></p>
+            {% if r.error %}
+              <p class="flash error" role="alert">{{ r.error }}</p>
+            {% else %}
+              {% if r.visual %}
+                <div class="analytics-kpis">
+                  {% for label, value, tone in r.visual.kpis %}
+                    <div class="analytics-kpi">
+                      <span class="analytics-kpi-label">{{ label }}</span>
+                      <span class="analytics-kpi-val{% if tone %} is-{{ tone }}{% endif %}">{{ value }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+
+                <figure class="analytics-chart-box">
+                  {{ r.visual.svg }}
+                  {% if r.visual.legend or r.visual.note %}
+                    <figcaption class="analytics-chart-foot">
+                      {% if r.visual.legend %}
+                        <span class="analytics-legend">
+                          {% for lbl, col, dashed in r.visual.legend %}
+                            <span class="analytics-legend-item">
+                              <span class="analytics-swatch {{ swatch_map.get(col|lower, 'swatch-ink') }}{% if dashed %} is-dashed{% endif %}"></span>
+                              {{ lbl }}
+                            </span>
+                          {% endfor %}
+                        </span>
+                      {% endif %}
+                      {% if r.visual.note %}<span class="analytics-note">{{ r.visual.note }}</span>{% endif %}
+                    </figcaption>
+                  {% endif %}
+                </figure>
+              {% endif %}
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>{% for c in r.columns %}{% set vals = r.rows|map(attribute=c)|reject('none')|list %}{% set sample = vals[0] if vals else none %}<th scope="col"{% if sample is number and sample is not boolean %} class="num"{% endif %}>{{ c }}</th>{% endfor %}</tr>
+                  </thead>
+                  <tbody>
+                    {% for row in r.rows %}
+                      <tr>{% for c in r.columns %}{% set val = row[c] %}{% if val is boolean %}<td><span class="tag {{ 'tag-success' if val else 'tag-neutral' }}">{{ 'Yes' if val else 'No' }}</span></td>{% else %}<td{% if val is number %} class="num"{% endif %}>{{ val if val is not none else '' }}</td>{% endif %}{% endfor %}</tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+
+            <details>
+              <summary>Show SQL</summary>
+              <pre><code>{{ r.sql }}</code></pre>
+            </details>
+          </div>
+        </details>
+      </section>
+    {% endfor %}
+  </div>
+{% endblock %}

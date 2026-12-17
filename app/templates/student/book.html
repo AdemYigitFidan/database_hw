@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Book a Lesson{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Book a Lesson</h1>
+      <p class="page-lede">Lessons are one hour, between 09:00 and 20:00, Monday to Saturday.</p>
+    </div>
+  </div>
+
+  <form method="get" class="add-form">
+    <label class="field">
+      <span class="field-label">Subject</span>
+      <span class="field-hint">Subjects with at least one teacher.</span>
+      <select name="subject_id" required>
+        <option value="">Choose a subject</option>
+        {% for s in subjects %}
+          <option value="{{ s.subject_id }}" {% if s.subject_id == subject_id %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-label">Day</span>
+      <span class="field-hint">Up to 60 days ahead (until {{ last_day.strftime('%d.%m.%Y') }}).</span>
+      <input type="date" name="date" value="{{ day.isoformat() if day else '' }}"
+             min="{{ today.isoformat() }}" max="{{ last_day.isoformat() }}" required>
+    </label>
+    <button>Show free times</button>
+  </form>
+
+  {% if notice %}
+    <p class="flash info">{{ notice }}</p>
+  {% elif subject_id and day %}
+    {% set subject_name = (subjects|selectattr('subject_id', 'equalto', subject_id)|first).name %}
+    <section class="section">
+      <h2>Start a new lesson</h2>
+      <p class="section-lede">{{ subject_name }} · {{ day.strftime('%A, %d.%m.%Y') }}. Choose a time. Nothing is booked until you confirm on the next page.</p>
+      {% if slots %}
+        <p class="note">A boxed hour is free: choose it and you will confirm on the next page. A dash (–) means not available.</p>
+        <div class="table-wrap">
+          <table class="slot-grid">
+            <caption class="visually-hidden">Free times by teacher</caption>
+            <thead><tr><th scope="col">Teacher</th>{% for h in range(9, 20) %}<th scope="col" class="slot-hour">{{ '%02d:00' % h }}</th>{% endfor %}</tr></thead>
+            <tbody>
+              {% for teacher, group in slots|groupby('teacher_name') %}
+                {% set free = group|map(attribute='slot')|list %}
+                <tr>
+                  <th scope="row">{{ teacher }}</th>
+                  {% for h in range(9, 20) %}
+                    {% if h in free %}
+                      <td class="slot-cell"><a class="slot" href="{{ url_for('student.book_confirm', teacher_id=group[0].teacher_id, subject_id=subject_id, lesson_date=day.isoformat(), slot=h) }}">{{ '%02d:00' % h }}<span class="visually-hidden"> with {{ teacher }}</span></a></td>
+                    {% else %}
+                      <td class="slot-cell is-busy"><span class="visually-hidden">{{ '%02d:00' % h }} not free</span></td>
+                    {% endif %}
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty-state">No free time on this day for this subject.</p>
+      {% endif %}
+    </section>
+
+    <section class="section">
+      <h2>Join a public lesson</h2>
+      <p class="section-lede">Another student opened these lessons and made them public. You join as a participant; only the student who opened a lesson can cancel it.</p>
+      {% if open_lessons %}
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Public lessons you can join</caption>
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Teacher</th>
+                <th scope="col">Classroom</th>
+                <th scope="col" class="num">Seats taken</th>
+                <th scope="col" class="actions"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for l in open_lessons %}
+                <tr>
+                  <td class="nowrap">{{ '%02d:00' % l.slot }}–{{ '%02d:00' % (l.slot + 1) }}</td>
+                  <td class="cell-strong">{{ l.teacher_name }}</td>
+                  <td>{{ l.classroom }}</td>
+                  <td class="num">{{ l.participants }} of {{ l.capacity }}</td>
+                  <td class="actions">
+                    <form method="post" action="{{ url_for('student.join', lesson_id=l.lesson_id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="subject_id" value="{{ subject_id }}">
+                      <input type="hidden" name="lesson_date" value="{{ day.isoformat() }}">
+                      <button class="button-small">Join lesson<span class="visually-hidden"> at {{ '%02d:00' % l.slot }} with {{ l.teacher_name }}</span></button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="empty-state">No public lesson with free seats on this day.</p>
+      {% endif %}
+    </section>
+  {% else %}
+    <p class="empty-state">Choose a subject and a day, then press Show free times. You will see each teacher's free hours and any public lessons you can join.</p>
+  {% endif %}
+{% endblock %}

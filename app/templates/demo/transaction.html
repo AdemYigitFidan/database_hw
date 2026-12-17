@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Transaction Demo{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>Transaction Demo</h1>
+      <p class="page-lede">Booking a lesson writes two tables: <code>lessons</code> and <code>lesson_participants</code>.
+        Both rows are saved together (COMMIT) or neither is (ROLLBACK).</p>
+    </div>
+  </div>
+
+  <p class="flash info">A transaction that ends in COMMIT saves a real lesson in the live database. After that, this page offers a button to delete the lessons it saved.</p>
+
+  <section class="scenarios" aria-labelledby="scenarios-heading">
+    <h2 id="scenarios-heading">Scenarios</h2>
+    <p class="section-lede">Each link fills in the form with a prepared case. Nothing runs until you press Run transaction.</p>
+    <ul class="scenario-list">
+      {% for p in presets %}
+        <li><a href="{{ url_for('demo.transaction', **p.args) }}">{{ p.label }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if saved %}
+    <form method="post" action="{{ url_for('demo.undo') }}" class="undo-bar">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <p>This page saved {{ saved }} lesson(s) in this session.</p>
+      <button class="button-secondary button-small">Remove them</button>
+    </form>
+  {% endif %}
+
+  <div class="demo-layout">
+    <form method="post" class="panel demo-form" action="{{ url_for('demo.transaction') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2>Run a transaction</h2>
+      <label class="field"><span class="field-label">Student</span>
+        <select name="student_id" required>
+          <option value="">Choose…</option>
+          {% for s in students %}
+            <option value="{{ s.student_id }}" {% if form.student_id == s.student_id|string %}selected{% endif %}>
+              {{ s.full_name }} ({{ 'paid' if s.has_paid else 'not paid' }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field"><span class="field-label">Teacher and subject</span>
+        <select name="pair" required>
+          <option value="">Choose…</option>
+          {% for p in pairs %}
+            {% set value = p.teacher_id|string + '-' + p.subject_id|string %}
+            <option value="{{ value }}" {% if form.pair == value %}selected{% endif %}>
+              {{ p.teacher }} · {{ p.subject }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field"><span class="field-label">Date</span>
+        <input type="date" name="lesson_date" value="{{ form.lesson_date or '' }}" required>
+      </label>
+      <label class="field"><span class="field-label">Time</span>
+        <select name="slot" required>
+          {% for s in slots %}
+            <option value="{{ s }}" {% if form.slot == s|string %}selected{% endif %}>
+              {{ '%02d:00' % s }}–{{ '%02d:00' % (s + 1) }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field"><span class="field-label">Classroom</span>
+        <select name="classroom_id" required>
+          {% for c in classrooms %}
+            <option value="{{ c.classroom_id }}" {% if form.classroom_id == c.classroom_id|string %}selected{% endif %}>
+              {{ c.name }} (capacity {{ c.capacity }}){% if c.busy %} · busy at this time{% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="simulate" {% if form.simulate == 'on' %}checked{% endif %}>
+        <span>Simulate a failure after both INSERTs</span>
+      </label>
+      <button>Run transaction</button>
+      {% if not time_known %}<p class="note">Busy classrooms are marked once a date and time are
+        chosen (open a scenario link, or run once).</p>{% endif %}
+    </form>
+
+    {% if result %}
+      <div class="demo-result">
+        <h2>Result</h2>
+        <div class="verdict {{ 'is-commit' if result.committed else 'is-rollback' }}">
+          <p class="verdict-title">{{ 'Saved' if result.committed else 'Not saved' }}</p>
+          <p class="verdict-message"><strong>{{ 'COMMIT' if result.committed else 'ROLLBACK' }}:</strong> {{ result.message }}</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="counts">
+            <caption>Row counts before and after</caption>
+            <thead>
+              <tr>
+                <th scope="col">Table</th>
+                <th scope="col">Before</th>
+                <th scope="col">After</th>
+                <th scope="col">Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for key, name in [('lessons', 'lessons'), ('participants', 'lesson_participants')] %}
+                <tr>
+                  <td><code>{{ name }}</code></td>
+                  <td>{{ result.before[key] }}</td>
+                  <td>{{ result.after[key] }}</td>
+                  <td>{{ '%+d' % (result.after[key] - result.before[key]) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Steps</h3>
+        <div class="table-wrap">
+          <table class="steps">
+            <caption class="visually-hidden">SQL statements in order</caption>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Status</th>
+                <th scope="col">Step</th>
+                <th scope="col">SQL</th>
+                <th scope="col">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in result.steps %}
+                <tr class="step-{{ s.status }}">
+                  <td>{{ loop.index }}</td>
+                  <td><span class="badge {{ s.status }}">{{ s.status }}</span></td>
+                  <td class="cell-strong">{{ s.label }}</td>
+                  <td><code>{{ s.sql }}</code></td>
+                  <td class="cell-muted">{{ s.note }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p class="empty-state-title">No transaction has run yet.</p>
+        <p>Open a scenario above, or fill in the form, then press Run transaction. The result shows the row counts before and after, and every SQL statement in order.</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
