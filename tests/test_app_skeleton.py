@@ -136,7 +136,7 @@ check("grade 13 -> ROLLBACK, no orphan users row", rows == [], rows)
 r = register(c, email="  Skeleton-Test-1@Dershane.TEST ")
 check("register -> /student/", r.status_code == 302 and r.location == "/student/", (r.status_code, r.location))
 r = c.get("/student/")
-check("after register: logged in, K24 info message",
+check("after register: logged in, payment info message",
       r.status_code == 200 and b"Pay the registration fee" in r.data and b"Test Ogrenci" in r.data, r.status_code)
 rows = sql("SELECT u.email, u.role, s.grade_level, s.phone, u.password_hash <> 'secret123' "
            "FROM users u JOIN students s USING (user_id) WHERE u.email LIKE 'skeleton-test-%%'")

@@ -1,4 +1,4 @@
-"""Minimal CSRF protection (K26): every POST form carries a per-session token."""
+"""Minimal CSRF protection: every POST form carries a per-session token."""
 import hmac
 import secrets
 

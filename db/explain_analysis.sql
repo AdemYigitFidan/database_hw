@@ -329,29 +329,29 @@ ANALYZE lesson_participants;
 -- =====================================================================
 -- 5) Sonuçlar ve analiz
 --    PostgreSQL 16, schema.sql + seed.sql + perf_data.sql (38.751 ders, 51.159 katılımcı),
---    9 Aralık 2026. 7 çalıştırmanın ortancası. Sizin sayılarınız farklı çıkar;
+--    20 Aralık 2026 (Pazar). 7 çalıştırmanın ortancası. Sizin sayılarınız farklı çıkar;
 --    plan düğümleri aynı olmalı.
 --
 --   Sorgu                        Önce                           Sonra                                     Değişim
 --   ---------------------------  -----------------------------  ----------------------------------------  ----------
---   Q1 Günlük program            2,09 ms  Seq Scan on lessons   0,08 ms  Bitmap Index Scan                ~25 kat
+--   Q1 Günlük program            2,20 ms  Seq Scan on lessons   0,04 ms  Bitmap Index Scan                ~55 kat
 --                                                                        on ix_lessons_lesson_date
---   Q2 Derslerim                 5,33 ms  Seq Scan on           3,44 ms  Bitmap Index Scan                ~1,5 kat
+--   Q2 Derslerim                 6,00 ms  Seq Scan on           3,93 ms  Bitmap Index Scan                ~1,5 kat
 --                                lesson_participants + lessons           on ix_lesson_participants_student
---   Q3 Öğretmenin dersleri       1,64 ms  Seq Scan on lessons   0,06 ms  Bitmap Index Scan                ~27 kat
+--   Q3 Öğretmenin dersleri       2,31 ms  Seq Scan on lessons   0,07 ms  Bitmap Index Scan                ~35 kat
 --                                                                        on ix_lessons_teacher + tarih index'i
---   Q4 Açık dersler              0,03 ms  Index Scan using      0,03 ms  (aynı)                           zaten hızlı
---                                uq_classroom_slot
---   Q5 students_without_lessons  22,9 ms  Seq Scan'ler          14,2 ms  Index Scan using                 ~1,6 kat
+--   Q4 Açık dersler              0,03 ms  Index Scan using      0,02 ms  Bitmap Index Scan                zaten hızlı
+--                                uq_classroom_slot                       on ix_lessons_lesson_date
+--   Q5 students_without_lessons  27,3 ms  Seq Scan'ler          16,0 ms  Index Scan using                 ~1,7 kat
 --                                                                        ix_lesson_participants_student
---   Q6 classroom_utilization     17,3 ms  Seq Scan on lessons   10,9 ms  Index Only Scan using            ~1,6 kat
---                                                                        ix_lessons_lesson_date (DISTINCT)
---   Q7 busy_teachers            ~119 ms   aşağıda darboğaz      ~106 ms  (aynı darboğaz)                  az
+--   Q6 classroom_utilization     14,7 ms  Seq Scan on lessons   14,0 ms  Seq Scan on lessons (aynı)       değişmedi
+--   Q7 busy_teachers            ~134 ms   aşağıda darboğaz      ~143 ms  (aynı darboğaz)                  değişmedi
 --
 --   Bulgular:
---   1. Q1 ve Q3, ~38.750 dersten birkaçını döndürür. Index yokken PostgreSQL bütün
---      lessons tablosunu okur (Seq Scan); index ile yalnız eşleşen satırları okur.
---      Index'in en çok işe yaradığı yer: anahtar olmayan bir sütunda seçici bir WHERE.
+--   1. Q1 ve Q3, ~38.750 dersten yalnız birkaçını (ölçüm günü Pazar olduğu için Q1
+--      hiçbirini) döndürür. Index yokken PostgreSQL bütün lessons tablosunu okur
+--      (Seq Scan); index ile yalnız eşleşen satırları okur. Index'in en çok işe
+--      yaradığı yer: anahtar olmayan bir sütunda seçici bir WHERE.
 --   2. Q4 yeni index olmadan da hızlıydı. Yalnız 6 sınıf olduğu için PostgreSQL
 --      sınıfları tek tek dolaşır ve her biri için tarihi schema.sql'deki
 --      uq_classroom_slot (classroom_id, lesson_date, slot) index'inde arar:
@@ -364,12 +364,12 @@ ANALYZE lesson_participants;
 --   4. Q6 ve diğer analitik sorgular (teacher_rank, daily_running_total,
 --      weekly_cancel_rate, first_lesson_per_student, popular_public_lessons) bütün
 --      tabloyu okuyup gruplar. Her satıra ihtiyaçları olduğu için Seq Scan doğru plandır;
---      index onları belirgin hızlandıramaz.
---   5. Q7'nin darboğazı: süresinin ~130 ms'si sorgunun kendisi değil. Çıktının sonunda
---      "JIT" bölümü var: planlayıcı grup sayısını yanlış tahmin ettiği için (1.180
---      tahmin, gerçekte 15) sorguyu çok pahalı sanıyor ve önce derliyor (JIT).
---      Asıl iş ~21 ms sürüyor. Korelasyonlu alt sorgu (öğretmen başına) zaten bir
---      index kullanıyor (uq_teacher_slot, sonra ix_lessons_teacher).
+--      index onları hızlandıramaz (Q6'da süre değişmedi).
+--   5. Q7'nin darboğazı sorgunun kendisi değil. Çıktının sonunda "JIT" bölümü var:
+--      planlayıcı grup sayısını yanlış tahmin ettiği için (1.180 tahmin, gerçekte 15)
+--      sorguyu çok pahalı sanıyor ve önce derliyor (JIT); bu derleme sürenin büyük
+--      kısmını alıyor. Korelasyonlu alt sorgu (öğretmen başına) zaten bir index
+--      kullanıyor (önce uq_teacher_slot, sonra ix_lessons_teacher).
 --   6. Index'lerin maliyeti: her biri ~0,3-0,4 MB ve lessons / lesson_participants'a
 --      yapılan her INSERT/UPDATE/DELETE bunları da günceller. Uygulama yazdığından
 --      çok daha sık okuduğu için üç index buna değer.

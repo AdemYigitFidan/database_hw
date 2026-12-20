@@ -89,7 +89,7 @@ def next_weekday(days_ahead):
 cleanup()
 app = create_app()
 
-# ---- sign up and payment (K24) -----------------------------------------------------
+# ---- sign up and payment ----------------------------------------------------------
 s1 = register(1)
 r = s1.get("/student/")
 check("new student: My Lessons 200 + not paid banner", r.status_code == 200 and "You have not paid" in text(r))

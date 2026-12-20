@@ -6,7 +6,8 @@
 -- Her "T" bloğu bilerek geçersiz veri dener ve beklenen kısıt adıyla hata vermelidir.
 -- T19 ve T20 başarılı olmalıdır; değişiklikleri ROLLBACK ile geri alınır
 -- (Lecture 9-D: "Rollback ile test verilerini geri alma").
--- id'ler ve tarihler seed.sql verisine göredir.
+-- id'ler seed.sql verisine göredir. T2-T3 seed'deki aktif bir dersi kopyalar; diğer testlerin
+-- tarihleri (2027) seed'den bağımsızdır, çünkü hata tarihten değil kuraldan gelir.
 -- Her test, adını yazan bir SELECT ile başlar (psql'e özel komut yok; DBeaver'da da çalışır).
 -- =====================================================================
 

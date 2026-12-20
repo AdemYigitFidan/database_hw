@@ -76,7 +76,7 @@ Demo Accounts (password: 1234)
 
 You can also use the one-click "Switch role (demo accounts)" buttons on /login.
 
-Optional: Run Automated Tests (383 offline tests + DB tests)
+Optional: Run Automated Tests (538 app checks + 20 DB constraint tests)
 ------------------------------------------------------------
     .\.venv\Scripts\python.exe tests\test_app_skeleton.py
     .\.venv\Scripts\python.exe tests\test_admin.py

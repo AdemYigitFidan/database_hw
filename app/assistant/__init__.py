@@ -1,4 +1,4 @@
-"""The assistant chat box: routes for the plain HTML form (and the fetch call that Task 5 adds)."""
+"""The assistant chat box: routes for the plain HTML form (and the fetch call made by static/assistant.js)."""
 import secrets
 from urllib.parse import urlsplit
 

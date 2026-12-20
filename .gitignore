@@ -8,3 +8,4 @@ __pycache__/
 # team planning material and course documents stay out of the repo
 plan/
 /*.pdf
+!/Meridian_Project_Report.pdf

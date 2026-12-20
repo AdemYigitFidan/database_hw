@@ -20,7 +20,7 @@ COMMIT
 
  lesson_id | lesson_date | slot |   brans   | sinif | dersi_acan | katilimci 
 -----------+-------------+------+-----------+-------+------------+-----------
-       901 | 2026-12-21  |   10 | Matematik | A101  | Cem Kara   |         1
+       907 | 2030-01-07  |   10 | Matematik | A101  | Cem Kara   |         1
 (1 row)
 
 BEGIN
@@ -42,9 +42,9 @@ INSERT 0 1
  C içinde, 1. adımdan sonra |         902
 (1 row)
 
-psql:transaction_demo.sql:166: ERROR:  duplicate key value violates unique constraint "uq_teacher_slot"
-DETAIL:  Key (teacher_id, lesson_date, slot)=(2, 2026-12-21, 11) already exists.
-psql:transaction_demo.sql:173: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:transaction_demo.sql:167: ERROR:  duplicate key value violates unique constraint "uq_teacher_slot"
+DETAIL:  Key (teacher_id, lesson_date, slot)=(2, 2030-01-07, 11) already exists.
+psql:transaction_demo.sql:174: ERROR:  current transaction is aborted, commands ignored until end of transaction block
 ROLLBACK
                  an                 | ders_sayisi | katilimci_sayisi 
 ------------------------------------+-------------+------------------

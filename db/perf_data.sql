@@ -13,8 +13,9 @@
 -- seed.sql ile bağlantısı:
 --   * Aynı öğretmenleri, sınıfları, branşları ve ödeme yapmış öğrencileri
 --     kullanır (seed.sql önce çalışmış olmalı).
---   * seed.sql dersleri 14 Eylül 2026'dan sonrasında, bu dosya 1 Eylül 2026'dan
---     önce olduğu için tarihleri çakışmaz.
+--   * seed.sql dersleri çalıştırma gününden 11 hafta önce başlar (Aralık 2026 ve
+--     sonrası için en erken 28 Eylül 2026); bu dosyanın dersleri 31 Ağustos 2026'da
+--     bittiği için tarihleri çakışmaz.
 --
 -- Yöntem seed.sql ile aynı: rastgelelik yok, sayı işlemleri (%, +, *) ile
 -- tekrarlanabilir veri; CTE, ROW_NUMBER(), CROSS JOIN, UPDATE ... WHERE.

@@ -1,6 +1,6 @@
 """SQL used by the student, teacher and principal pages (tested against db/schema.sql + db/seed.sql)."""
 
-# ---- student (B) --------------------------------------------------------------
+# ---- student ------------------------------------------------------------------
 BOOKABLE_SUBJECTS = """
 SELECT s.subject_id, s.name FROM subjects s
 WHERE EXISTS (SELECT 1 FROM teacher_subjects ts WHERE ts.subject_id = s.subject_id)
@@ -41,7 +41,7 @@ WHERE p.lesson_id = l.lesson_id AND p.lesson_id = %(lesson_id)s AND p.student_id
   AND l.lesson_date + make_interval(hours => l.slot) - localtimestamp > interval '24 hours';
 """
 
-# ---- teacher (B) --------------------------------------------------------------
+# ---- teacher ------------------------------------------------------------------
 TEACHER_LESSONS = """
 SELECT l.lesson_id, l.lesson_date, l.slot, l.status, l.is_public, sub.name AS subject, c.name AS classroom,
        c.capacity, COUNT(p.student_id) AS participant_count,
@@ -58,7 +58,7 @@ GROUP BY l.lesson_id, sub.name, c.name, c.capacity
 ORDER BY l.lesson_date DESC, l.slot;
 """
 
-# ---- principal (C) ------------------------------------------------------------
+# ---- principal ----------------------------------------------------------------
 DAILY_PROGRAM = """
 SELECT l.slot, l.lesson_id, l.status, l.is_public, sub.name AS subject,
        tu.full_name AS teacher, c.name AS classroom, c.capacity,

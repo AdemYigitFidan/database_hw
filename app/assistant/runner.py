@@ -52,7 +52,7 @@ FORBIDDEN = [
 
 # A name followed by "(" must be in CALLABLE. Without this list, built-ins such as
 # query_to_xml('...') could run any SQL text.
-# Task 2's validator imports these sets from here.
+# app/assistant/validator.py imports these sets from here.
 ALLOWED_FUNCTIONS = frozenset("""
     count sum avg min max lower upper strpos starts_with right length coalesce nullif
     date_trunc row_number rank dense_rank round abs now greatest least extract date_part

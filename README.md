@@ -7,15 +7,18 @@ Full presentation build of the Database Management Systems course project. Inclu
 - **Self-hosted assets:** All fonts (`Noto Sans`, `Noto Serif`, SIL OFL) and images are bundled locally in `app/static/`
 - **Roles:** Student, Teacher, Principal
 
+**Project report:** `Meridian_Project_Report.pdf` (English, 48 pages).
+
 ## Folder Layout
 
 ```text
+Meridian_Project_Report.pdf  Project report (PDF)
 app/                      Flask blueprints, raw SQL queries, analytics SVG charts, AI assistant, templates, static assets
-db/                       schema.sql, seed.sql, indexes.sql, llm_roles.sql, queries.sql, explain_analyze.sql, transaction_demo.sql
+db/                       schema.sql, seed.sql, indexes.sql, llm_roles.sql, queries.sql, explain_analysis.sql, transaction_demo.sql
 db/tests/constraints.sql  20 database constraint tests
 db/outputs/               Saved execution outputs of db/ scripts
 scripts/reset_demo_db.sh  Rebuilds the database cleanly from all SQL scripts (incl. llm_roles.sql)
-tests/                    383 automated tests (app, analytics charts, transaction demo, assistant validator/routes/LLM)
+tests/                    538 automated checks (app, analytics charts, transaction demo, assistant validator/routes/LLM)
 ```
 
 ## Quick Start

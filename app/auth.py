@@ -106,7 +106,7 @@ def register():
             return render_template("auth/register.html", form=form), 400
         session.clear()
         session["user_id"] = user_id
-        # K24: the student browses freely; "Book a lesson" asks for the payment
+        # the student browses freely; "Book a lesson" asks for the payment
         flash("Your account has been created. Pay the registration fee when you book your first lesson.",
               "info")
         return redirect(url_for("student.lessons"))

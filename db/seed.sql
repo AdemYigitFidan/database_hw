@@ -12,14 +12,19 @@
 --   1 müdür + 15 öğretmen + 220 öğrenci = 236 kullanıcı
 --   11 branş, 6 sınıf, 25 öğretmen-branş satırı
 --   189 ödeme (öğrencilerin ~%86'sı kayıt ücretini ödemiş)
---   900 ders (56'sı iptal, 300'ü herkese açık), 1.598 ders katılımcısı
+--   900 ders (300'ü herkese açık; geçmiş derslerin bir kısmı iptal), ~1.590 ders katılımcısı
+--
+-- Tarihler çalıştırma gününe göredir: dersler bu haftanın Pazartesi'sinden 11 hafta
+-- önce başlar ve 14 hafta sürer (11 hafta geçmiş, bu hafta ve önümüzdeki 2 hafta).
+-- Böylece veritabanı ne zaman kurulursa kurulsun hem geçmiş hem yaklaşan dersler olur.
 --
 -- Yöntem (Lecture 5-7-9'da öğrenilenler):
 --   * Tek transaction: BEGIN / COMMIT. Bir yerde hata olursa hiçbir şey yazılmaz.
 --   * INSERT INTO ... SELECT, CROSS JOIN, CTE (WITH), ROW_NUMBER(), UNION ALL,
 --     alt sorgular, UPDATE ... WHERE.
 --   * Rastgelelik yok: veriler sayı işlemleri (%, +, *) ile üretilir. Script
---     her çalıştırıldığında aynı veriyi üretir (tekrarlanabilir).
+--     her çalıştırıldığında aynı veriyi üretir; yalnız tarihler çalıştırma
+--     gününe göre kayar (tekrarlanabilir).
 --   * Bu dosyada ders notlarında geçmeyen tek komut: ANALYZE (en sonda).
 -- =====================================================================
 
@@ -36,6 +41,17 @@ CREATE TABLE seed_numbers (
     n INTEGER NOT NULL,
     CONSTRAINT pk_seed_numbers PRIMARY KEY (n)
 );
+
+-- Derslerin başladığı gün (Pazartesi): bu haftanın Pazartesi'si - 11 hafta.
+--   DATE '2023-01-02' bir Pazartesi'dir; iki tarihin farkı gün sayısıdır,
+--   % 7 bugünün haftanın kaçıncı günü olduğunu verir (0 = Pazartesi).
+--   Bu tablo da en sonda silinir.
+CREATE TABLE seed_start (
+    start_date DATE NOT NULL
+);
+
+INSERT INTO seed_start (start_date)
+SELECT CURRENT_DATE - ((CURRENT_DATE - DATE '2023-01-02') % 7) - 77;
 
 INSERT INTO seed_numbers (n)
 WITH digits (d) AS (
@@ -162,8 +178,8 @@ WHERE i % 5 = 0;
 -- ---------------------------------------------------------------------
 -- 6) Dersler (900 adet)
 --
---    Zaman: 14 Eylül 2026 Pazartesi'den başlayan 14 hafta (son 12 hafta +
---    önümüzdeki 2 hafta). Pazar günleri dışarıda bırakılır: başlangıç günü
+--    Zaman: seed_start Pazartesi'sinden başlayan 14 hafta (11 hafta geçmiş, bu
+--    hafta ve önümüzdeki 2 hafta). Pazar günleri dışarıda bırakılır: başlangıç günü
 --    Pazartesi olduğu için (n-1) % 7 = 6 olan günler Pazar'dır.
 --    Geriye 84 gün kalır. Her gün 11 slot (09..19) => 84 x 11 = 924
 --    "zaman dilimi" (gün + saat).
@@ -207,7 +223,7 @@ paid_students AS (                       -- sadece ödeme yapmış öğrenciler,
 ),
 days AS (                                -- Pazar hariç 84 gün, 1..84 numaralı
     SELECT ROW_NUMBER() OVER (ORDER BY n) AS day_no,
-           DATE '2026-09-14' + (n - 1)   AS lesson_date
+           (SELECT start_date FROM seed_start) + (n - 1) AS lesson_date
     FROM seed_numbers
     WHERE n <= 98
       AND (n - 1) % 7 <> 6
@@ -301,7 +317,7 @@ SELECT pl.lesson_id,
 FROM public_lessons pl
 CROSS JOIN seed_numbers j
 JOIN paid_students ps
-  ON ps.paid_no = 1 + ((pl.lesson_date - DATE '2026-09-14') * 11 + pl.slot
+  ON ps.paid_no = 1 + ((pl.lesson_date - (SELECT start_date FROM seed_start)) * 11 + pl.slot
                        + (pl.pos_in_slot - 1) * 40 + j.n)
                       % (SELECT COUNT(*) FROM paid_students)
 WHERE j.n <= 6
@@ -322,9 +338,10 @@ SET joined_at = CURRENT_TIMESTAMP
 WHERE joined_at > CURRENT_TIMESTAMP;
 
 -- ---------------------------------------------------------------------
--- 9) Yardımcı tabloyu sil
+-- 9) Yardımcı tabloları sil
 -- ---------------------------------------------------------------------
 DROP TABLE seed_numbers;
+DROP TABLE seed_start;
 
 COMMIT;
 
@@ -375,4 +392,4 @@ WHERE p.payment_id IS NULL
 UNION ALL
 SELECT 'Pazar günü yapılan ders', COUNT(*)
 FROM lessons
-WHERE (lesson_date - DATE '2026-09-14') % 7 = 6;
+WHERE (lesson_date - DATE '2023-01-02') % 7 = 6;

@@ -6,7 +6,7 @@ from . import db
 from .csrf import init_csrf
 
 # Menu per role: (endpoint, label). A link is shown only after its endpoint exists,
-# so later phases add pages without touching base.html.
+# so a new page appears in the menu without touching base.html.
 NAV = {
     "student": [("student.lessons", "My Lessons"), ("student.book", "Book a Lesson"),
                 ("student.payment", "Registration Fee")],
@@ -22,7 +22,7 @@ def create_app():
     app = Flask(__name__)
     app.secret_key = os.environ["SECRET_KEY"]       # from .env (flask loads it when python-dotenv is installed)
     app.teardown_appcontext(db.close_conn)
-    init_csrf(app)                                  # K26: every POST needs a valid token
+    init_csrf(app)                                  # every POST needs a valid token
 
     from . import admin, assistant, auth, demo, student, teacher
     for module in (auth, student, teacher, admin, demo, assistant):
@@ -47,7 +47,7 @@ def create_app():
     def forbidden(_):
         return render_template("403.html"), 403      # "Access denied"
 
-    # the other errors share one page; 400 also covers a missing CSRF token (K26)
+    # the other errors share one page; 400 also covers a missing CSRF token
     errors = {400: ("Bad request", "The form could not be accepted. Reload the page and try again."),
               404: ("Page not found", "There is no page at this address."),
               405: ("Not allowed", "This address does not accept this kind of request."),

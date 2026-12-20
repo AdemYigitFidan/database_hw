@@ -67,7 +67,7 @@ def payment():
 @role_required("student")
 def book():
     sid = g.user["student_id"]
-    if not has_paid(sid):                               # K24: payment is asked here, not at sign-up
+    if not has_paid(sid):                               # the payment is asked here, not at sign-up
         flash("Pay the registration fee to book a lesson.", "info")
         return redirect(url_for("student.payment", next=request.full_path))
     today = db.today()

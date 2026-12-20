@@ -11,49 +11,49 @@ DETAIL:  Key (teacher_id, subject_id)=(1, 10) is not present in table "teacher_s
 (1 row)
 
 psql:tests/constraints.sql:20: ERROR:  duplicate key value violates unique constraint "uq_teacher_slot"
-DETAIL:  Key (teacher_id, lesson_date, slot)=(5, 2026-09-14, 9) already exists.
+DETAIL:  Key (teacher_id, lesson_date, slot)=(5, 2026-09-28, 9) already exists.
                                    test                                    
 ---------------------------------------------------------------------------
  T3 aynı sınıf, aynı gün ve saatte ikinci aktif ders  -> uq_classroom_slot
 (1 row)
 
 psql:tests/constraints.sql:31: ERROR:  duplicate key value violates unique constraint "uq_classroom_slot"
-DETAIL:  Key (classroom_id, lesson_date, slot)=(2, 2026-09-14, 9) already exists.
+DETAIL:  Key (classroom_id, lesson_date, slot)=(2, 2026-09-28, 9) already exists.
                                test                               
 ------------------------------------------------------------------
  T4 Pazar günü ders (2027-03-07 Pazar)  -> chk_lessons_not_sunday
 (1 row)
 
 psql:tests/constraints.sql:35: ERROR:  new row for relation "lessons" violates check constraint "chk_lessons_not_sunday"
-DETAIL:  Failing row contains (904, 1, 1, 1, 1, 2027-03-07, 10, active, f, 2026-12-10 00:19:05.119674, null).
+DETAIL:  Failing row contains (904, 1, 1, 1, 1, 2027-03-07, 10, active, f, 2026-12-20 18:41:38.490006, null).
                        test                       
 --------------------------------------------------
  T5 slot 20 (son ders 19:00)  -> chk_lessons_slot
 (1 row)
 
 psql:tests/constraints.sql:39: ERROR:  new row for relation "lessons" violates check constraint "chk_lessons_slot"
-DETAIL:  Failing row contains (905, 1, 1, 1, 1, 2027-03-01, 20, active, f, 2026-12-10 00:19:05.119819, null).
+DETAIL:  Failing row contains (905, 1, 1, 1, 1, 2027-03-01, 20, active, f, 2026-12-20 18:41:38.490304, null).
                 test                
 ------------------------------------
  T6 geçersiz rol  -> chk_users_role
 (1 row)
 
 psql:tests/constraints.sql:42: ERROR:  new row for relation "users" violates check constraint "chk_users_role"
-DETAIL:  Failing row contains (237, test@dershane.com, x, Test, admin, 2026-12-10 00:19:05.119942).
+DETAIL:  Failing row contains (237, test@dershane.com, x, Test, admin, 2026-12-20 18:41:38.490499).
                                test                               
 ------------------------------------------------------------------
  T7 geçersiz ders durumu  -> chk_lessons_status / chk_cancel_time
 (1 row)
 
 psql:tests/constraints.sql:45: ERROR:  new row for relation "lessons" violates check constraint "chk_cancel_time"
-DETAIL:  Failing row contains (1, 5, 5, 2, 23, 2026-09-14, 9, done, f, 2026-09-11 00:00:00, null).
+DETAIL:  Failing row contains (1, 5, 5, 2, 23, 2026-09-28, 9, done, f, 2026-09-25 00:00:00, null).
                        test                        
 ---------------------------------------------------
  T8 iptal zamanı olmadan iptal  -> chk_cancel_time
 (1 row)
 
 psql:tests/constraints.sql:49: ERROR:  new row for relation "lessons" violates check constraint "chk_cancel_time"
-DETAIL:  Failing row contains (1, 5, 5, 2, 23, 2026-09-14, 9, cancelled, f, 2026-09-11 00:00:00, null).
+DETAIL:  Failing row contains (1, 5, 5, 2, 23, 2026-09-28, 9, cancelled, f, 2026-09-25 00:00:00, null).
                 test                
 ------------------------------------
  T9 aynı e-posta  -> uq_users_email
