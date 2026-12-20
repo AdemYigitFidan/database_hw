@@ -23,9 +23,31 @@ tests/                    538 automated checks (app, analytics charts, transacti
 
 ## Quick Start
 
-See step-by-step instructions for your operating system:
-- **Windows 11:** `HOW_TO_RUN_WINDOWS11.txt`
-- **Ubuntu / Linux:** `HOW_TO_RUN_UBUNTU.txt`
+Requirements: Python 3.11+, PostgreSQL 16 (a PostgreSQL user with superuser rights for the first setup).
+
+```bash
+# 1) database
+createdb dershane
+psql -d dershane -c "ALTER DATABASE dershane SET timezone TO 'Europe/Istanbul';"
+psql -d dershane -f db/schema.sql
+psql -d dershane -f db/seed.sql
+psql -d dershane -f db/indexes.sql
+psql -d dershane -f db/llm_users.sql     # once: the three read-only assistant users
+psql -d dershane -f db/llm_roles.sql     # what each assistant user may read
+
+# 2) Python environment
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# 3) settings: copy .env.example to .env, fill in DATABASE_URL, SECRET_KEY
+#    and (for the AI assistant) GEMINI_API_KEY
+cp .env.example .env
+
+# 4) run
+.venv/bin/python -m flask --app app run    # http://127.0.0.1:5000
+```
+
+To start again from clean demo data: `bash scripts/reset_demo_db.sh`.
 
 ## Presentation Highlights
 

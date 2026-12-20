@@ -9,8 +9,8 @@
 --   müdür    -> dershane_ro       (her şey; users.password_hash hariç)
 --   öğretmen -> dershane_teacher  (kendi dersleri ve onların katılımcıları; ödeme yok)
 --   öğrenci  -> dershane_student  (kendi kaydı, ödemesi, dersleri + herkese açık dersler)
--- Bu üç kullanıcı önceden açılmış olmalı (CONNECT, default_transaction_read_only=on,
--- statement_timeout=5s).
+-- Bu üç kullanıcıyı llm_users.sql açar (bir kez, yönetici olarak; CONNECT,
+-- default_transaction_read_only=on, statement_timeout=5s).
 -- Kimlik (hangi öğrenci / öğretmen): app/assistant/runner.py kısıtlı bağlantıyı açınca, sitenin
 -- kendi bağlantısıyla assistant_identity tablosuna (bağlantının pid'i, student_id, teacher_id)
 -- yazar; bağlantı kapanınca satırı siler. Politikalar kimliği assistant_student_id() /
